@@ -1,1423 +1,1083 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" class="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuizMaster AI - Educational Platform</title>
+    <title>QuizMaster AI - Multilingual Learning Platform</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
-        
-        :root {
-            --font-en: 'Poppins', sans-serif;
-            --font-ar: 'Cairo', sans-serif;
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.45)',
+                        glassDark: 'rgba(15, 23, 42, 0.45)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/css">
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .glassmorphism {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         body {
-            font-family: var(--font-en);
-            transition: background-color 0.5s ease, color 0.5s ease;
+            background: radial-gradient(circle at top right, #1e1b4b, #090d16);
+            transition: background 0.5s ease;
         }
 
-        body.rtl {
-            font-family: var(--font-ar);
+        body.light {
+            background: radial-gradient(circle at top right, #e0e7ff, #f8fafc);
         }
 
-        /* Glassmorphism Classes */
-        .glass {
-            background: rgba(255, 255, 255, 0.45);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+        .light .glassmorphism {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(99, 102, 241, 0.15);
         }
 
-        .dark .glass {
-            background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+        .rtl-layout {
+            direction: rtl;
         }
 
-        .glass-card {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
 
-        .dark .glass-card {
-            background: rgba(30, 41, 59, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
         }
 
-        .glass-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 12px 30px -10px rgba(0,0,0,0.15);
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
         }
 
-        /* Active Navigation Link Tracking */
-        .nav-link-active {
-            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-            color: white !important;
-            box-shadow: 0 4px 15px -3px rgba(99, 102, 241, 0.4);
+        .option-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Hide Scrollbar for cleaner UI layouts */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        .option-card:hover {
+            transform: translateX(4px);
         }
 
-        /* Custom Animated Background Gradients */
-        .bg-gradient-animate {
-            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
+        .rtl-layout .option-card:hover {
+            transform: translateX(-4px);
         }
 
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        .tab-content {
+            animation: fadeIn 0.45s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen pb-24 md:pb-6">
 
-    <header class="sticky top-0 z-40 w-full glass shadow-sm transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
-                <div class="bg-gradient-to-tr from-indigo-500 to-purple-600 p-2.5 rounded-xl shadow-md text-white">
-                    <i class="fa-solid fa-brain text-xl animate-pulse"></i>
-                </div>
-                <span class="font-bold text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-purple-500 dark:from-indigo-400 dark:to-purple-300 bg-clip-text text-transparent">QuizMaster AI</span>
+<body class="text-slate-200 dark:text-slate-100 min-h-screen font-sans antialiased pb-12 class">
+
+    <nav class="glassmorphism sticky top-0 z-50 px-6 py-4 flex items-center justify-between border-b border-white/10 shadow-xl backdrop-blur-md mb-8">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-indigo-500 to-violet-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/30">
+                <i class="fas fa-brain text-xl text-white"></i>
             </div>
-
-            <div class="flex items-center gap-2 md:gap-4">
-                <div class="relative inline-block text-left">
-                    <select id="langSelect" onchange="changeLanguage(this.value)" class="glass text-xs md:text-sm font-semibold rounded-xl px-3 py-2 border-0 outline-none cursor-pointer shadow-sm focus:ring-2 focus:ring-indigo-500 text-slate-700 dark:text-slate-200">
-                        <option value="en">🇬🇧 English</option>
-                        <option value="uz">🇺🇿 O'zbek</option>
-                        <option value="ru">🇷🇺 Русский</option>
-                        <option value="ar">🇦🇪 العربية</option>
-                    </select>
-                </div>
-
-                <button onclick="toggleTheme()" class="glass p-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:scale-105 transition-transform">
-                    <i id="themeIcon" class="fa-solid fa-moon text-lg"></i>
-                </button>
-            </div>
+            <span class="text-2xl font-bold bg-gradient-to-r from-slate-900 via-indigo-950 to-violet-900 dark:from-white dark:via-indigo-200 dark:to-violet-400 bg-clip-text text-transparent tracking-tight block" id="logo-text">QuizMaster AI</span>
         </div>
-    </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-6 md:py-10">
-
-        <section id="view-home" class="view-section space-y-12">
-            <div class="rounded-3xl p-6 md:p-12 relative overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white shadow-xl">
-                <div class="absolute -right-10 -bottom-10 w-48 h-48 md:w-80 md:h-80 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="absolute -left-10 -top-10 w-32 h-32 md:w-60 md:h-60 bg-purple-400/20 rounded-full blur-xl pointer-events-none"></div>
-                
-                <div class="max-w-2xl relative z-10 space-y-4">
-                    <span class="inline-block bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-purple-100" data-i18n="heroBadge">Interactive AI Learning</span>
-                    <h1 class="text-3xl md:text-5xl font-extrabold leading-tight" data-i18n="heroTitle">Elevate Knowledge with Smart Quizzes</h1>
-                    <p class="text-sm md:text-lg text-indigo-100 font-light" data-i18n="heroSub">Explore comprehensive subjects, test your precise skills, and instantly engage with our specialized simulated AI Tutor.</p>
-                    <div class="pt-2">
-                        <button onclick="scrollToSubjects()" class="bg-white text-indigo-600 hover:bg-indigo-50 px-6 py-3 rounded-xl font-semibold shadow-md transition-all duration-300 transform hover:-translate-y-0.5" data-i18n="startLearningBtn">Start Learning Now</button>
-                    </div>
-                </div>
+        <div class="flex items-center gap-4">
+            <div class="relative">
+                <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-slate-100 dark:bg-slate-900/60 border border-slate-300 dark:border-white/10 text-sm rounded-xl px-3 py-2 outline-none cursor-pointer focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white font-medium">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="uz">🇺🇿 O'zbekcha</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                </select>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="glass p-5 rounded-2xl flex items-center gap-4">
-                    <div class="p-3 bg-indigo-500/10 text-indigo-500 rounded-xl"><i class="fa-solid fa-star text-2xl"></i></div>
-                    <div>
-                        <p class="text-xs text-slate-400 font-medium" data-i18n="statTotalScore">Total Score</p>
-                        <h4 id="stat-total-score" class="text-xl md:text-2xl font-bold">0</h4>
-                    </div>
-                </div>
-                <div class="glass p-5 rounded-2xl flex items-center gap-4">
-                    <div class="p-3 bg-emerald-500/10 text-emerald-500 rounded-xl"><i class="fa-solid fa-square-check text-2xl"></i></div>
-                    <div>
-                        <p class="text-xs text-slate-400 font-medium" data-i18n="statQuizzesTaken">Quizzes Completed</p>
-                        <h4 id="stat-quizzes" class="text-xl md:text-2xl font-bold">0</h4>
-                    </div>
-                </div>
-                <div class="glass p-5 rounded-2xl flex items-center gap-4">
-                    <div class="p-3 bg-purple-500/10 text-purple-500 rounded-xl"><i class="fa-solid fa-trophy text-2xl"></i></div>
-                    <div>
-                        <p class="text-xs text-slate-400 font-medium" data-i18n="statHighScore">Highest Score</p>
-                        <h4 id="stat-high-score" class="text-xl md:text-2xl font-bold">0%</h4>
-                    </div>
-                </div>
-                <div class="glass p-5 rounded-2xl flex items-center gap-4">
-                    <div class="p-3 bg-amber-500/10 text-amber-500 rounded-xl"><i class="fa-solid fa-graduation-cap text-2xl"></i></div>
-                    <div>
-                        <p class="text-xs text-slate-400 font-medium" data-i18n="statSubjectTitle">Subjects Tracked</p>
-                        <h4 class="text-xl md:text-2xl font-bold">14</h4>
-                    </div>
-                </div>
-            </div>
-
-            <div id="subject-search-anchor" class="space-y-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-2xl font-bold tracking-tight" data-i18n="subjectsHeading">Academic Disciplines</h2>
-                        <p class="text-sm text-slate-400" data-i18n="subjectsSubtext">Select a subject to test knowledge parameters</p>
-                    </div>
-                    <div class="relative w-full md:w-80">
-                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="subjectSearch" oninput="filterSubjects()" data-i18n-placeholder="searchPlaceholder" placeholder="Search operational subject..." class="w-full glass pl-11 pr-4 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 dark:text-slate-200">
-                    </div>
-                </div>
-
-                <div id="subjectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    </div>
-            </div>
-        </section>
-
-        <section id="view-quiz-setup" class="view-section hidden max-w-xl mx-auto">
-            <button onclick="navigateTo('home')" class="mb-6 flex items-center gap-2 text-sm font-semibold text-indigo-500 hover:text-indigo-600 transition-colors">
-                <i class="fa-solid fa-arrow-left"></i> <span data-i18n="backToHome">Back to Main Screen</span>
-            </button>
-
-            <div class="glass p-6 md:p-8 rounded-3xl shadow-xl space-y-6">
-                <div class="text-center space-y-2">
-                    <div id="setup-subject-icon" class="inline-block p-4 rounded-2xl bg-indigo-500/10 text-indigo-500 text-3xl mb-2"></div>
-                    <h2 id="setup-subject-title" class="text-2xl font-bold">Subject</h2>
-                    <p class="text-sm text-slate-400" data-i18n="setupSubheading">Configure level parameters before deployment</p>
-                </div>
-
-                <div class="space-y-4 pt-4">
-                    <label class="block text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-i18n="selectDifficulty">Select Difficulty Level</label>
-                    <div class="grid grid-cols-3 gap-3">
-                        <button onclick="setDifficulty('easy')" id="btn-diff-easy" class="p-3 rounded-xl font-semibold text-sm border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all text-center" data-i18n="diffEasy">Easy</button>
-                        <button onclick="setDifficulty('medium')" id="btn-diff-medium" class="p-3 rounded-xl font-semibold text-sm border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all text-center" data-i18n="diffMedium">Medium</button>
-                        <button onclick="setDifficulty('hard')" id="btn-diff-hard" class="p-3 rounded-xl font-semibold text-sm border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all text-center" data-i18n="diffHard">Hard</button>
-                    </div>
-                </div>
-
-                <button onclick="startQuizEngine()" class="w-full mt-6 bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-4 rounded-xl font-bold shadow-lg shadow-indigo-500/20 hover:opacity-95 transition-opacity flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-play"></i> <span data-i18n="launchQuiz">Launch Assessment</span>
-                </button>
-            </div>
-        </section>
-
-        <section id="view-quiz-active" class="view-section hidden max-w-2xl mx-auto space-y-6">
-            <div class="flex items-center justify-between glass px-5 py-3 rounded-2xl">
-                <div class="flex items-center gap-2 text-sm font-semibold">
-                    <span class="text-slate-400" data-i18n="quizProgressLabel">Question:</span>
-                    <span id="quiz-progress-text" class="text-indigo-500">1/5</span>
-                </div>
-                <div class="flex items-center gap-2 bg-amber-500/10 text-amber-600 px-3 py-1 rounded-xl text-sm font-bold">
-                    <i class="fa-regular fa-clock"></i>
-                    <span id="quiz-timer">00</span>
-                </div>
-            </div>
-
-            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                <div id="quiz-progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full w-0 transition-all duration-300"></div>
-            </div>
-
-            <div class="glass p-6 md:p-8 rounded-3xl shadow-xl space-y-6">
-                <div id="quiz-question-container">
-                    <h3 id="quiz-question-text" class="text-lg md:text-xl font-bold leading-relaxed">Loading test structure item...</h3>
-                </div>
-
-                <div id="quiz-options-container" class="grid grid-cols-1 gap-3.5 pt-4">
-                    </div>
-            </div>
-
-            <div class="flex justify-end">
-                <button id="btn-next-question" onclick="advanceQuizQuestion()" disabled class="bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 opacity-50 px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2">
-                    <span data-i18n="nextQuestion">Next Item</span> <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </section>
-
-        <section id="view-quiz-results" class="view-section hidden max-w-xl mx-auto text-center space-y-6">
-            <div class="glass p-8 rounded-3xl shadow-xl space-y-6 relative overflow-hidden">
-                <div id="result-confetti" class="absolute inset-0 pointer-events-none opacity-20 bg-gradient-animate hidden"></div>
-                
-                <div class="relative z-10 space-y-4">
-                    <div id="result-icon-frame" class="inline-block p-5 rounded-full text-5xl mb-2">
-                        <i class="fa-solid fa-trophy text-amber-500"></i>
-                    </div>
-                    <h2 class="text-3xl font-extrabold" data-i18n="resultCompleted">Assessment Complete!</h2>
-                    <p id="result-feedback-text" class="text-slate-400 max-w-sm mx-auto text-sm">Excellent processing metrics achieved throughout evaluating operational subject fields.</p>
-                    
-                    <div class="py-6 flex justify-center">
-                        <div class="w-36 h-36 rounded-full border-8 border-indigo-500/20 flex flex-col items-center justify-center bg-indigo-500/5">
-                            <span id="result-score-percent" class="text-3xl font-black text-indigo-500">0%</span>
-                            <span id="result-score-fraction" class="text-xs font-bold text-slate-400 mt-1">0 / 0</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4 bg-slate-100/50 dark:bg-slate-800/50 p-4 rounded-2xl text-sm">
-                        <div class="text-left space-y-1">
-                            <span class="text-xs text-slate-400 block" data-i18n="resultSubject">Subject:</span>
-                            <span id="result-meta-subject" class="font-bold">Mathematics</span>
-                        </div>
-                        <div class="text-left space-y-1">
-                            <span class="text-xs text-slate-400 block" data-i18n="resultDifficulty">Difficulty:</span>
-                            <span id="result-meta-difficulty" class="font-bold capitalize">Medium</span>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 grid grid-cols-2 gap-3">
-                        <button onclick="navigateTo('home')" class="w-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 p-3.5 rounded-xl font-bold hover:opacity-90 transition-opacity" data-i18n="resultHomeBtn">Main Dashboard</button>
-                        <button onclick="retryQuizContext()" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-3.5 rounded-xl font-bold shadow-md hover:opacity-95 transition-opacity" data-i18n="resultRetryBtn">Retry Quiz</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="view-tutor" class="view-section hidden max-w-3xl mx-auto space-y-4">
-            <div class="flex flex-col h-[calc(100vh-14rem)] md:h-[600px] glass rounded-3xl shadow-xl overflow-hidden">
-                <div class="p-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shadow-inner">
-                            <i class="fa-solid fa-robot text-lg animate-bounce"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-sm md:text-base" data-i18n="aiTutorTitle">QuizMaster Virtual AI Tutor</h3>
-                            <p class="text-xs text-indigo-100" data-i18n="aiTutorOnline">Online Simulation Instance ready</p>
-                        </div>
-                    </div>
-                    <button onclick="clearTutorLogs()" class="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-semibold transition-colors" data-i18n="aiClearChat">Clear History</button>
-                </div>
-
-                <div id="ai-chat-logs" class="flex-1 p-4 overflow-y-auto space-y-4 no-scrollbar bg-slate-50/30 dark:bg-slate-900/10">
-                    </div>
-
-                <div class="p-2 border-t border-slate-200/50 dark:border-slate-700/50 flex gap-2 overflow-x-auto no-scrollbar bg-slate-100/30 dark:bg-slate-800/30">
-                    <button onclick="injectPresetTutorPrompt('math')" class="whitespace-nowrap bg-white dark:bg-slate-800 text-xs font-medium px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-600 dark:text-slate-300 shadow-sm transition-all">🧮 Math Help</button>
-                    <button onclick="injectPresetTutorPrompt('grammar')" class="whitespace-nowrap bg-white dark:bg-slate-800 text-xs font-medium px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-600 dark:text-slate-300 shadow-sm transition-all">📝 Grammar Tips</button>
-                    <button onclick="injectPresetTutorPrompt('vocab')" class="whitespace-nowrap bg-white dark:bg-slate-800 text-xs font-medium px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-600 dark:text-slate-300 shadow-sm transition-all">🇦🇪 Arabic Vocabulary</button>
-                    <button onclick="injectPresetTutorPrompt('science')" class="whitespace-nowrap bg-white dark:bg-slate-800 text-xs font-medium px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-600 dark:text-slate-300 shadow-sm transition-all">🔬 Science Explanation</button>
-                    <button onclick="injectPresetTutorPrompt('study')" class="whitespace-nowrap bg-white dark:bg-slate-800 text-xs font-medium px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-600 dark:text-slate-300 shadow-sm transition-all">💡 Study Tips</button>
-                </div>
-
-                <form id="ai-chat-form" onsubmit="handleTutorSubmission(event)" class="p-3 border-t border-slate-200/50 dark:border-slate-700/50 bg-white dark:bg-slate-800/80 flex gap-2 items-center">
-                    <input type="text" id="ai-user-input" data-i18n-placeholder="aiInputPlaceholder" placeholder="Ask your AI tutor anything..." class="flex-1 bg-slate-100 dark:bg-slate-700 px-4 py-3 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100">
-                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-xl shadow-md transition-colors flex items-center justify-center w-11 h-11">
-                        <i class="fa-solid fa-paper-plane text-sm"></i>
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <section id="view-dashboard" class="view-section hidden space-y-8">
-            <div>
-                <h2 class="text-2xl font-bold tracking-tight" data-i18n="dashHeading">Performance Dashboard</h2>
-                <p class="text-sm text-slate-400" data-i18n="dashSubtext">Detailed overview of saved progress metrics</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="glass p-6 rounded-3xl space-y-2 relative overflow-hidden">
-                    <div class="absolute right-4 top-4 text-indigo-500/10 text-5xl font-black"><i class="fa-solid fa-star"></i></div>
-                    <p class="text-sm text-slate-400 font-medium" data-i18n="dashCumulative">Cumulative Earned XP</p>
-                    <h3 id="dash-total-score" class="text-3xl font-extrabold text-indigo-500">0</h3>
-                </div>
-                <div class="glass p-6 rounded-3xl space-y-2 relative overflow-hidden">
-                    <div class="absolute right-4 top-4 text-emerald-500/10 text-5xl font-black"><i class="fa-solid fa-clipboard-list"></i></div>
-                    <p class="text-sm text-slate-400 font-medium" data-i18n="dashTotalQuizzes">Total Assessments Administered</p>
-                    <h3 id="dash-total-quizzes" class="text-3xl font-extrabold text-emerald-500">0</h3>
-                </div>
-                <div class="glass p-6 rounded-3xl space-y-2 relative overflow-hidden">
-                    <div class="absolute right-4 top-4 text-purple-500/10 text-5xl font-black"><i class="fa-solid fa-percent"></i></div>
-                    <p class="text-sm text-slate-400 font-medium" data-i18n="dashHighestScore">Peak Recorded Accuracy</p>
-                    <h3 id="dash-high-score" class="text-3xl font-extrabold text-purple-500">0%</h3>
-                </div>
-            </div>
-
-            <div class="glass p-6 rounded-3xl space-y-6">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-bold" data-i18n="dashSubjectMetrics">Internal Academic Record Log</h3>
-                    <button onclick="purgeLocalStorageMetrics()" class="text-xs text-rose-500 font-semibold hover:underline bg-rose-500/10 px-3 py-1.5 rounded-lg transition-colors" data-i18n="dashResetAll">Reset Storage Logs</button>
-                </div>
-                <div id="dashboard-subject-log-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    </div>
-            </div>
-        </section>
-
-    </main>
-
-    <nav class="fixed bottom-0 left-0 right-0 z-40 glass border-t border-slate-200/30 dark:border-slate-800/30 shadow-lg md:top-16 md:bottom-auto md:left-auto md:right-4 md:w-auto md:h-12 md:rounded-xl md:border md:shadow-sm md:mt-2">
-        <div class="max-w-md mx-auto md:max-w-none h-16 md:h-full px-6 md:px-2 flex items-center justify-around md:justify-center md:gap-1 text-slate-500 dark:text-slate-400">
-            <button id="nav-home" onclick="navigateTo('home')" class="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 px-3 py-1.5 md:py-1 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 hover:text-indigo-500">
-                <i class="fa-solid fa-house-chimney text-lg md:text-base"></i>
-                <span data-i18n="navHome">Home</span>
-            </button>
-            <button id="nav-tutor" onclick="navigateTo('tutor')" class="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 px-3 py-1.5 md:py-1 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 hover:text-indigo-500">
-                <i class="fa-solid fa-robot text-lg md:text-base"></i>
-                <span data-i18n="navTutor">AI Tutor</span>
-            </button>
-            <button id="nav-dashboard" onclick="navigateTo('dashboard')" class="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 px-3 py-1.5 md:py-1 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 hover:text-indigo-500">
-                <i class="fa-solid fa-chart-pie text-lg md:text-base"></i>
-                <span data-i18n="navDashboard">Dashboard</span>
+            <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/60 border border-slate-300 dark:border-white/10 hover:scale-105 active:scale-95 transition-all text-slate-800 dark:text-amber-400">
+                <i id="themeIcon" class="fas fa-moon text-lg"></i>
             </button>
         </div>
     </nav>
 
-    <script>
-        // LOCAL DICTIONARY STRINGS & DATA TRANSLATION CONFIGURATION OBJECTS
-        const i18n = {
+    <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <aside class="lg:col-span-1 space-y-4">
+            <div class="glassmorphism p-5 rounded-2xl border border-white/10 shadow-xl text-slate-800 dark:text-slate-200">
+                <p class="text-xs font-semibold tracking-wider text-indigo-500 dark:text-indigo-400 uppercase mb-4" data-i18n="navigation">Navigation</p>
+                <div class="space-y-1.5" id="sidebarMenu">
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-left bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-600/20">
+                        <i class="fas fa-chart-pie w-5"></i> <span data-i18n="nav_dashboard">Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="btn-quiz" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-left hover:bg-slate-200/60 dark:hover:bg-slate-800/50">
+                        <i class="fas fa-graduation-cap w-5"></i> <span data-i18n="nav_quiz">Quiz Arena</span>
+                    </button>
+                    <button onclick="switchTab('tutor')" id="btn-tutor" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-left hover:bg-slate-200/60 dark:hover:bg-slate-800/50">
+                        <i class="fas fa-robot w-5"></i> <span data-i18n="nav_tutor">AI Tutor & Solver</span>
+                    </button>
+                    <button onclick="switchTab('playground')" id="btn-playground" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-left hover:bg-slate-200/60 dark:hover:bg-slate-800/50">
+                        <i class="fas fa-code w-5"></i> <span data-i18n="nav_playground">Dev Playground</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="glassmorphism p-5 rounded-2xl border border-white/10 shadow-xl bg-gradient-to-br from-amber-500/5 to-orange-600/5 dark:from-amber-500/10 dark:to-orange-600/10 border-amber-500/20 text-slate-800 dark:text-slate-200">
+                <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold mb-2">
+                    <i class="fas fa-trophy text-lg"></i>
+                    <h4 data-i18n="daily_challenge">Daily Challenge</h4>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed" data-i18n="daily_desc">Complete a dynamic Expert level simulation matrix right now to earn bonus streaks.</p>
+                <button onclick="startDailyChallenge()" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold rounded-xl text-sm transition-all shadow-lg shadow-orange-500/20 transform hover:-translate-y-0.5" data-i18n="start_now">Start Now</button>
+            </div>
+        </aside>
+
+        <main class="lg:col-span-3 space-y-6">
+
+            <section id="tab-dashboard" class="tab-content block space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glassmorphism p-5 rounded-2xl border border-white/10 shadow-lg flex items-center gap-4 text-slate-800 dark:text-white">
+                        <div class="p-3 bg-blue-500/20 rounded-xl text-blue-500 text-xl"><i class="fas fa-fire"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="streak">Learning Streak</p>
+                            <h3 id="stat-streak" class="text-2xl font-bold">1 Day</h3>
+                        </div>
+                    </div>
+                    <div class="glassmorphism p-5 rounded-2xl border border-white/10 shadow-lg flex items-center gap-4 text-slate-800 dark:text-white">
+                        <div class="p-3 bg-indigo-500/20 rounded-xl text-indigo-500 text-xl"><i class="fas fa-tasks"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="total_quizzes">Total Quizzes</p>
+                            <h3 id="stat-quizzes" class="text-2xl font-bold">0</h3>
+                        </div>
+                    </div>
+                    <div class="glassmorphism p-5 rounded-2xl border border-white/10 shadow-lg flex items-center gap-4 text-slate-800 dark:text-white">
+                        <div class="p-3 bg-emerald-500/20 rounded-xl text-emerald-500 text-xl"><i class="fas fa-star"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="high_score">Highest Score</p>
+                            <h3 id="stat-score" class="text-2xl font-bold">0 XP</h3>
+                        </div>
+                    </div>
+                    <div class="glassmorphism p-5 rounded-2xl border border-white/10 shadow-lg flex items-center gap-4 text-slate-800 dark:text-white">
+                        <div class="p-3 bg-violet-500/20 rounded-xl text-violet-500 text-xl"><i class="fas fa-award"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="achievements">Badges Earned</p>
+                            <h3 id="stat-badges" class="text-2xl font-bold">0 / 4</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glassmorphism p-6 rounded-2xl border border-white/10 shadow-xl text-slate-800 dark:text-white">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-chart-line text-indigo-500"></i> <span data-i18n="subject_progress">Subject Performance Analytics</span></h3>
+                    <div class="space-y-4" id="subject-progress-container"></div>
+                </div>
+
+                <div class="glassmorphism p-6 rounded-2xl border border-white/10 shadow-xl text-slate-800 dark:text-white">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-shield-alt text-amber-500"></i> <span data-i18n="unlocked_achievements">Achievements & Milestones</span></h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="achievementsGrid"></div>
+                </div>
+            </section>
+
+            <section id="tab-quiz" class="tab-content hidden space-y-6">
+                <div id="quiz-config" class="glassmorphism p-6 rounded-2xl border border-white/10 shadow-xl text-slate-800 dark:text-white space-y-6">
+                    <div class="border-b border-white/10 pb-4">
+                        <h2 class="text-2xl font-bold text-slate-800 dark:text-white" data-i18n="quiz_setup">Configure Master Syllabus Quiz</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="quiz_setup_desc">Select your desired matrix, deep subject domain tracking, and custom difficulty calibration levels.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-indigo-500 dark:text-indigo-400" data-i18n="select_stream">1. Select Domain Stream</label>
+                            <select id="quiz-stream" onchange="populateQuizSubjects()" class="w-full bg-slate-100 dark:bg-slate-900/80 border border-slate-300 dark:border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 font-medium"></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-indigo-500 dark:text-indigo-400" data-i18n="select_topic">2. Select Module/Topic</label>
+                            <select id="quiz-topic" class="w-full bg-slate-100 dark:bg-slate-900/80 border border-slate-300 dark:border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 font-medium"></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-indigo-500 dark:text-indigo-400" data-i18n="select_difficulty">3. Calibration Metric</label>
+                            <select id="quiz-difficulty" class="w-full bg-slate-100 dark:bg-slate-900/80 border border-slate-300 dark:border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 font-medium">
+                                <option value="easy">🟢 Easy</option>
+                                <option value="medium">🟡 Medium</option>
+                                <option value="hard">🔴 Hard</option>
+                                <option value="expert">🔥 Expert Matrix</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="initiateQuizEngine()" class="w-full py-4 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-bold rounded-xl shadow-xl shadow-indigo-500/20 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-lg">
+                        <i class="fas fa-play"></i> <span data-i18n="launch_engine">Initialize Dynamic Quiz Engine</span>
+                    </button>
+                </div>
+
+                <div id="quiz-active-panel" class="hidden glassmorphism p-6 rounded-2xl border border-white/10 shadow-2xl text-slate-800 dark:text-white space-y-6 relative overflow-hidden">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                        <div>
+                            <span id="quiz-badge-topic" class="px-3 py-1 bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-bold rounded-full uppercase tracking-wider">Physics</span>
+                            <span id="quiz-badge-diff" class="ml-2 px-3 py-1 bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold rounded-full uppercase tracking-wider">Expert</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-900/60 px-4 py-1.5 rounded-xl border border-slate-300 dark:border-white/10 font-mono text-sm font-bold">
+                                <i class="far fa-clock text-indigo-500"></i>
+                                <span id="quiz-timer">00:30</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                        <div id="quiz-progress" class="bg-gradient-to-r from-indigo-500 to-violet-500 h-2.5 transition-all duration-300" style="width: 10%"></div>
+                    </div>
+
+                    <div class="py-4">
+                        <span class="text-xs text-indigo-500 dark:text-slate-400 block mb-1 font-bold tracking-widest uppercase" id="quiz-q-index">QUESTION 1 OF 10</span>
+                        <h3 id="quiz-question-text" class="text-xl font-bold leading-relaxed">Loading question...</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3.5" id="quiz-options-grid"></div>
+
+                    <div id="quiz-feedback-box" class="hidden p-4 rounded-xl border font-medium flex items-start gap-3 transition-all duration-300">
+                        <i id="quiz-feedback-icon" class="fas text-xl mt-0.5"></i>
+                        <div>
+                            <h4 id="quiz-feedback-title" class="font-bold text-sm">Feedback</h4>
+                            <p id="quiz-feedback-desc" class="text-xs opacity-90 mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="quiz-next-btn" onclick="advanceQuizSequence()" disabled class="px-6 py-3 bg-slate-300 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold rounded-xl transition-all cursor-not-allowed flex items-center gap-2">
+                            <span data-i18n="next_step">Proceed</span> <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-result-panel" class="hidden glassmorphism p-8 rounded-2xl border border-white/10 shadow-2xl text-center text-slate-800 dark:text-white space-y-6">
+                    <div class="w-24 h-24 bg-indigo-500/10 border border-indigo-500/30 rounded-full flex items-center justify-center mx-auto text-4xl text-indigo-500 dark:text-indigo-400 shadow-xl shadow-indigo-500/10">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold tracking-tight" data-i18n="assessment_complete">Assessment Completed</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1" data-i18n="assessment_desc">Performance metrics aggregated successfully. Data mapped to system logs.</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                        <div class="p-4 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/5 rounded-xl">
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="score">Score</p>
+                            <h4 id="res-score" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">0/0</h4>
+                        </div>
+                        <div class="p-4 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/5 rounded-xl">
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="accuracy">Accuracy</p>
+                            <h4 id="res-accuracy" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0%</h4>
+                        </div>
+                        <div class="p-4 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/5 rounded-xl">
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="xp_gained">XP Earned</p>
+                            <h4 id="res-xp" class="text-2xl font-bold text-amber-600 dark:text-amber-400">+0 XP</h4>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex justify-center gap-4">
+                        <button onclick="exitQuizToSetup()" class="px-6 py-3 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold rounded-xl transition-all shadow-lg" data-i18n="return_dashboard">Configure New Session</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-tutor" class="tab-content hidden space-y-6">
+                <div class="glassmorphism p-6 rounded-2xl border border-white/10 shadow-xl text-slate-800 dark:text-white space-y-6">
+                    <div class="border-b border-white/10 pb-4">
+                        <h2 class="text-2xl font-bold flex items-center gap-3">
+                            <i class="fas fa-robot text-indigo-500 dark:text-indigo-400"></i>
+                            <span data-i18n="ai_tutor_engine">AI Neural Tutor & Multilingual Homework Solver</span>
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="ai_desc">Get instant step-by-step math derivations, detailed code analysis, grammar explanations, or custom study roadmaps.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                        <button onclick="setTutorTask('math')" id="task-math" class="tutor-task-btn p-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold text-xs flex flex-col items-center gap-2 transition-all">
+                            <i class="fas fa-calculator text-lg"></i> Math Solver
+                        </button>
+                        <button onclick="setTutorTask('code')" id="task-code" class="tutor-task-btn p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-medium text-xs flex flex-col items-center gap-2 transition-all hover:bg-slate-200 dark:hover:bg-white/10">
+                            <i class="fas fa-code text-lg"></i> Explainer
+                        </button>
+                        <button onclick="setTutorTask('grammar')" id="task-grammar" class="tutor-task-btn p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-medium text-xs flex flex-col items-center gap-2 transition-all hover:bg-slate-200 dark:hover:bg-white/10">
+                            <i class="fas fa-language text-lg"></i> Grammar
+                        </button>
+                        <button onclick="setTutorTask('science')" id="task-science" class="tutor-task-btn p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-medium text-xs flex flex-col items-center gap-2 transition-all hover:bg-slate-200 dark:hover:bg-white/10">
+                            <i class="fas fa-microscope text-lg"></i> Science
+                        </button>
+                        <button onclick="setTutorTask('practice')" id="task-practice" class="tutor-task-btn p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-medium text-xs flex flex-col items-center gap-2 transition-all hover:bg-slate-200 dark:hover:bg-white/10">
+                            <i class="fas fa-dumbbell text-lg"></i> Practice Gen
+                        </button>
+                        <button onclick="setTutorTask('roadmap')" id="task-roadmap" class="tutor-task-btn p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-medium text-xs flex flex-col items-center gap-2 transition-all hover:bg-slate-200 dark:hover:bg-white/10">
+                            <i class="fas fa-map-signs text-lg"></i> Study Plans
+                        </button>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" id="lbl-tutor-prompt" data-i18n="tutor_prompt">Enter Your Query/Code Expression</label>
+                        <textarea id="tutor-input" rows="5" class="w-full bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-white/10 rounded-xl p-4 outline-none focus:ring-2 focus:ring-indigo-500 font-mono text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400" placeholder="Ask anything to your personal AI Coach..."></textarea>
+                    </div>
+
+                    <button onclick="executeAiSimulationQuery()" class="w-full py-3.5 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-network-wired"></i> <span data-i18n="ai_compute">Execute AI Pipeline Simulation Analysis</span>
+                    </button>
+
+                    <div id="tutor-response-container" class="hidden bg-slate-100 dark:bg-slate-950/80 border border-slate-300 dark:border-white/10 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+                            <div class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-semibold text-sm">
+                                <i class="fas fa-terminal"></i> AI Output Terminal Stream
+                            </div>
+                            <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full text-xs font-bold font-mono">RESOLVED (SIMULATED)</span>
+                        </div>
+                        <div id="tutor-output" class="text-sm leading-relaxed whitespace-pre-wrap font-sans text-slate-800 dark:text-slate-200 custom-scrollbar max-h-96 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-playground" class="tab-content hidden space-y-6">
+                <div class="glassmorphism p-6 rounded-2xl border border-white/10 shadow-xl text-slate-800 dark:text-white space-y-4">
+                    <div class="border-b border-white/10 pb-3">
+                        <h2 class="text-2xl font-bold flex items-center gap-2.5"><i class="fas fa-code text-indigo-500 dark:text-indigo-400"></i> <span data-i18n="playground_title">Real-time Web Development Laboratory Playground</span></h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="playground_desc">Write responsive HTML components, configure global utility classes, embed runtime executable scripts and preview components.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold uppercase tracking-wider text-orange-500 flex items-center gap-1.5"><i class="fab fa-html5 text-sm"></i> HTML5 Document Markup</label>
+                            <textarea id="pg-html" rows="8" class="w-full bg-slate-950 text-emerald-400 font-mono text-xs p-3.5 rounded-xl border border-white/10 outline-none focus:ring-2 focus:ring-orange-500 custom-scrollbar shadow-inner">&lt;div class="card"&gt;
+  &lt;h1&gt;Hello World!&lt;/h1&gt;
+  &lt;p&gt;Welcome to the live compiler matrix engine playground workspace.&lt;/p&gt;
+  &lt;button id="actionBtn"&gt;Interactive Component Trigger&lt;/button&gt;
+&lt;/div&gt;</textarea>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold uppercase tracking-wider text-cyan-500 flex items-center gap-1.5"><i class="fab fa-css3-alt text-sm"></i> CSS3 Stylesheet Scope</label>
+                            <textarea id="pg-css" rows="8" class="w-full bg-slate-950 text-emerald-400 font-mono text-xs p-3.5 rounded-xl border border-white/10 outline-none focus:ring-2 focus:ring-cyan-500 custom-scrollbar shadow-inner">body {
+  font-family: sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 150px;
+  background: #0f172a;
+  margin: 0;
+}
+.card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 24px;
+  border-radius: 12px;
+  text-align: center;
+  color: white;
+}
+button {
+  background: #6366f1;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: opacity 0.2s;
+}
+button:hover { opacity: 0.9; }</textarea>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold uppercase tracking-wider text-amber-500 flex items-center gap-1.5"><i class="fab fa-js text-sm"></i> JavaScript Logic Event Scope</label>
+                            <textarea id="pg-js" rows="8" class="w-full bg-slate-950 text-emerald-400 font-mono text-xs p-3.5 rounded-xl border border-white/10 outline-none focus:ring-2 focus:ring-amber-500 custom-scrollbar shadow-inner">const btn = document.getElementById('actionBtn');
+btn.addEventListener('click', () => {
+  btn.style.background = '#22c55e';
+  btn.innerText = 'Trigger Dispatched!';
+});</textarea>
+                        </div>
+                    </div>
+
+                    <button onclick="compileLaboratoryCode()" class="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/10 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-play-circle"></i> <span data-i18n="compile_code">Compile Sandbox Frame Matrix & Mount Output</span>
+                    </button>
+
+                    <div class="space-y-2 pt-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2"><i class="fas fa-window-maximize"></i> Live Sandboxed Browser Output Instance Window View</label>
+                        <div class="w-full rounded-xl bg-white border border-slate-300 overflow-hidden shadow-2xl h-64">
+                            <iframe id="playground-preview-frame" sandbox="allow-scripts" class="w-full h-full bg-white"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script type="text/javascript">
+        // INTERNATIONALIZATION RECORDS
+        const i18nDictionary = {
             en: {
-                heroBadge: "Interactive AI Learning",
-                heroTitle: "Elevate Knowledge with Smart Quizzes",
-                heroSub: "Explore comprehensive subjects, test your precise skills, and instantly engage with our specialized simulated AI Tutor.",
-                startLearningBtn: "Start Learning Now",
-                statTotalScore: "Total Score",
-                statQuizzesTaken: "Quizzes Completed",
-                statHighScore: "Highest Score",
-                statSubjectTitle: "Subjects Tracked",
-                subjectsHeading: "Academic Disciplines",
-                subjectsSubtext: "Select a subject to test knowledge parameters",
-                searchPlaceholder: "Search operational subject...",
-                backToHome: "Back to Main Screen",
-                setupSubheading: "Configure level parameters before deployment",
-                selectDifficulty: "Select Difficulty Level",
-                diffEasy: "Easy",
-                diffMedium: "Medium",
-                diffHard: "Hard",
-                launchQuiz: "Launch Assessment",
-                quizProgressLabel: "Question:",
-                nextQuestion: "Next Item",
-                resultCompleted: "Assessment Complete!",
-                resultSubject: "Subject:",
-                resultDifficulty: "Difficulty:",
-                resultHomeBtn: "Main Dashboard",
-                resultRetryBtn: "Retry Quiz",
-                aiTutorTitle: "QuizMaster Virtual AI Tutor",
-                aiTutorOnline: "Online Simulation Instance ready",
-                aiClearChat: "Clear History",
-                aiInputPlaceholder: "Ask your AI tutor anything...",
-                dashHeading: "Performance Dashboard",
-                dashSubtext: "Detailed overview of saved progress metrics",
-                dashCumulative: "Cumulative Earned XP",
-                dashTotalQuizzes: "Total Assessments Administered",
-                dashHighestScore: "Peak Recorded Accuracy",
-                dashSubjectMetrics: "Internal Academic Record Log",
-                dashResetAll: "Reset Storage Logs",
-                navHome: "Home",
-                navTutor: "AI Tutor",
-                navDashboard: "Dashboard",
-                quizPointsText: "points",
-                tutorWelcomeMessage: "Hello! I am your interactive simulation AI study tutor instance. I am specifically equipped to: \n* Solve mathematics problems\n* Explain English configuration grammar rules\n* Translate or elaborate Arabic language vocabulary items\n* Answer scientific queries across physics/chemistry fields\n* Deliver core workflow productivity tips!\n\nHow can I support your target roadmap today?",
-                aiThinking: "Synthesizing dynamic logical breakdown matrix..."
+                navigation: "Navigation",
+                nav_dashboard: "Dashboard",
+                nav_quiz: "Quiz Arena",
+                nav_tutor: "AI Tutor & Solver",
+                nav_playground: "Dev Playground",
+                daily_challenge: "Daily Challenge",
+                daily_desc: "Complete a dynamic Expert level simulation matrix right now to earn bonus streaks.",
+                start_now: "Start Now",
+                streak: "Learning Streak",
+                total_quizzes: "Total Quizzes",
+                high_score: "Highest Score",
+                achievements: "Badges Earned",
+                subject_progress: "Subject Performance Analytics",
+                unlocked_achievements: "Achievements & Milestones",
+                quiz_setup: "Configure Master Syllabus Quiz",
+                quiz_setup_desc: "Select your desired matrix, deep subject domain tracking, and custom difficulty calibration levels.",
+                select_stream: "1. Select Domain Stream",
+                select_topic: "2. Select Module/Topic",
+                select_difficulty: "3. Calibration Metric",
+                launch_engine: "Initialize Dynamic Quiz Engine",
+                next_step: "Proceed",
+                assessment_complete: "Assessment Completed",
+                assessment_desc: "Performance metrics aggregated successfully. Data mapped to system logs.",
+                score: "Score",
+                accuracy: "Accuracy",
+                xp_gained: "XP Earned",
+                return_dashboard: "Configure New Session",
+                ai_tutor_engine: "AI Neural Tutor & Multilingual Homework Solver",
+                ai_desc: "Get instant step-by-step math derivations, detailed code analysis, grammar explanations, or custom study roadmaps.",
+                tutor_prompt: "Enter Your Query / Code Expression",
+                ai_compute: "Execute AI Pipeline Simulation Analysis",
+                playground_title: "Real-time Web Development Laboratory Playground",
+                playground_desc: "Write responsive HTML components, configure global utility classes, embed runtime executable scripts and preview components.",
+                compile_code: "Compile Sandbox Frame Matrix & Mount Output"
             },
             uz: {
-                heroBadge: "Interaktiv AI Ta'lim",
-                heroTitle: "Aqlli Viktorinalar Bilan Bilimni Yuksalting",
-                heroSub: "Keng qamrovli fanlarni o'rganing, aniq ko'nikmalaringizni sinab ko'ring va maxsus AI Tutor bilan muloqot qiling.",
-                startLearningBtn: "O'rganishni Hozir Boshlang",
-                statTotalScore: "Umumiy Ball",
-                statQuizzesTaken: "Tugallangan Testlar",
-                statHighScore: "Eng Yuqori Natija",
-                statSubjectTitle: "Kuzatilayotgan Fanlar",
-                subjectsHeading: "Akademik Fanlar",
-                subjectsSubtext: "Bilim parametrlarini sinash uchun fanni tanlang",
-                searchPlaceholder: "Fanni qidirish...",
-                backToHome: "Asosiy Ekran",
-                setupSubheading: "Ishga tushirishdan oldin daraja parametrlarini sozlang",
-                selectDifficulty: "Qiyinchilik Darajasini Tanlang",
-                diffEasy: "Oson",
-                diffMedium: "O'rta",
-                diffHard: "Qiyin",
-                launchQuiz: "Viktorinani Boshlash",
-                quizProgressLabel: "Savol:",
-                nextQuestion: "Keyingisi",
-                resultCompleted: "Baholash Yakunlandi!",
-                resultSubject: "Fan:",
-                resultDifficulty: "Qiyinchilik:",
-                resultHomeBtn: "Asosiy Dashboard",
-                resultRetryBtn: "Qayta Urinish",
-                aiTutorTitle: "QuizMaster Virtual AI Repetitor",
-                aiTutorOnline: "Onlayn simulyatsiya tayyor",
-                aiClearChat: "Tarixni Tozalash",
-                aiInputPlaceholder: "AI repetitoridan xohlagan narsangizni so'rang...",
-                dashHeading: "Natijalar Paneli",
-                dashSubtext: "Saqlangan yutuqlar ko'rsatkichlarining batafsil ko'rinishi",
-                dashCumulative: "To'plangan Umumiy XP",
-                dashTotalQuizzes: "Jami Yakunlangan Testlar",
-                dashHighestScore: "Eng Yuqori Aniqlik",
-                dashSubjectMetrics: "Ichki Akademik Yozuvlar Jurnali",
-                dashResetAll: "Xotirani Tozalash",
-                navHome: "Bosh Sahifa",
-                navTutor: "AI Tutor",
-                navDashboard: "Dashboard",
-                quizPointsText: "ball",
-                tutorWelcomeMessage: "Salom! Men sizning interaktiv simulyatsiya AI o'quv repetitoringizman. Men quyidagilarga ixtisoslashganman:\n* Matematik muammolarni hal qilish\n* Ingliz tili grammatikasi qoidalarini tushuntirish\n* Arab tili lug'atini tarjima qilish va kengaytirish\n* Fizika/kimyo fanlaridan ilmiy savollarga javob berish\n* Samarali o'qish bo'yicha maslahatlar berish!\n\nBugun sizga qanday yordam bera olaman?",
-                aiThinking: "Mantiqiy tahlil tizimi ishlamoqda..."
+                navigation: "Navigatsiya",
+                nav_dashboard: "Boshqaruv paneli",
+                nav_quiz: "Quiz Arena",
+                nav_tutor: "AI Tyutor & Solver",
+                nav_playground: "Dev Laboratoriya",
+                daily_challenge: "Kunlik Topshiriq",
+                daily_desc: "Bonus streaklarni qo'lga kiritish uchun hoziroq Ekspert darajasidagi simulyatsiyani yakunlang.",
+                start_now: "Hozir Boshlash",
+                streak: "O'rganish Davomiyligi",
+                total_quizzes: "Jami Quizlar",
+                high_score: "Eng Yuqori Natija",
+                achievements: "Yutuq Nishonlari",
+                subject_progress: "Fanlar Bo'yicha Analitika",
+                unlocked_achievements: "Yutuqlar & Marralar",
+                quiz_setup: "Kvant Quiz Tizimini Sozlash",
+                quiz_setup_desc: "O'zingiz xohlagan fan yo'nalishini, mavzuni va qiyinchilik darajasini kalibratsiya qiling.",
+                select_stream: "1. Yo'nalishni Tanlang",
+                select_topic: "2. Modul/Mavzuni Tanlang",
+                select_difficulty: "3. Qiyinchilik Ko'rsatkichi",
+                launch_engine: "Quiz Dvigatelini Ishga Tushirish",
+                next_step: "Davom Etish",
+                assessment_complete: "Baholash Yakunlandi",
+                assessment_desc: "Ish samaradorligi ko'rsatkichlari muvaffaqiyatli jamlandi va tizim jurnallariga joylandi.",
+                score: "Natija",
+                accuracy: "Anriqlik",
+                xp_gained: "Yig'ilgan XP",
+                return_dashboard: "Yangi Seansni Sozlash",
+                ai_tutor_engine: "AI Neyron Tyutor & Ko'p Tilli Masalalar Yechuvchi",
+                ai_desc: "Matematik formulalar yechimi, kod tahlili, grammatika tushuntirishlari yoki maxsus o'quv rejalarini zumda oling.",
+                tutor_prompt: "So'rov yoki Kod Blokini Kiriting",
+                ai_compute: "AI Pipeline Simulyatsiya Tahlilini Bajarish",
+                playground_title: "Real Vaqtdagi Veb Dasturlash Laboratoriyasi",
+                playground_desc: "Moslanuvchan HTML komponentlarini yozing, global utilitlarni sozlang, skriptlarni ishga tushiring va jonli ko'ring.",
+                compile_code: "Sandbox Frame Kodini Kompilyatsiya Qilish"
             },
             ru: {
-                heroBadge: "Интерактивное Обучение ИИ",
-                heroTitle: "Повышайте Знания с Умными Квизами",
-                heroSub: "Изучайте комплексные предметы, проверяйте точность своих навыков и мгновенно взаимодействуйте с симулированным AI-тьютором.",
-                startLearningBtn: "Начать Обучение",
-                statTotalScore: "Всего Баллов",
-                statQuizzesTaken: "Пройдено Квизов",
-                statHighScore: "Лучший Результат",
-                statSubjectTitle: "Отслеживаемые Предметы",
-                subjectsHeading: "Академические Дисциплины",
-                subjectsSubtext: "Выберите предмет для тестирования параметров знаний",
-                searchPlaceholder: "Поиск предмета...",
-                backToHome: "На Главную",
-                setupSubheading: "Настройте параметры уровня перед запуском",
-                selectDifficulty: "Выберите Уровень Сложности",
-                diffEasy: "Легкий",
-                diffMedium: "Средний",
-                diffHard: "Сложный",
-                launchQuiz: "Запустить Тестирование",
-                quizProgressLabel: "Вопрос:",
-                nextQuestion: "Далее",
-                resultCompleted: "Тестирование Завершено!",
-                resultSubject: "Предмет:",
-                resultDifficulty: "Сложность:",
-                resultHomeBtn: "Главная Панель",
-                resultRetryBtn: "Повторить Квиз",
-                aiTutorTitle: "Виртуальный ИИ Тьютор QuizMaster",
-                aiTutorOnline: "Симуляция онлайн и готова к работе",
-                aiClearChat: "Очистить Историю",
-                aiInputPlaceholder: "Задайте вопрос ИИ-тьютору...",
-                dashHeading: "Панель Успеваемости",
-                dashSubtext: "Подробный обзор сохраненных метрик прогресса",
-                dashCumulative: "Общий Набранный XP",
-                dashTotalQuizzes: "Всего Проведено Оценок",
-                dashHighestScore: "Пиковая Точность",
-                dashSubjectMetrics: "Внутренний Журнал Успеваемости",
-                dashResetAll: "Сбросить Логи Хранилища",
-                navHome: "Главная",
-                navTutor: "ИИ Тьютор",
-                navDashboard: "Дашборд",
-                quizPointsText: "очков",
-                tutorWelcomeMessage: "Здравствуйте! Я ваш интерактивный виртуальный ИИ-тьютор. Я настроен для решения следующих задач:\n* Решение математических задач\n* Объяснение правил грамматики английского языка\n* Перевод и разбор лексики арабского языка\n* Ответы на научные вопросы по физике и химии\n* Предоставление полезных советов по учебе!\n\nЧем я могу помочь вам сегодня?",
-                aiThinking: "Синтезирование динамической матрицы ответов..."
+                navigation: "Навигация",
+                nav_dashboard: "Панель Управления",
+                nav_quiz: "Квиз Арена",
+                nav_tutor: "AI Тьютор & Решебник",
+                nav_playground: "Dev Песочница",
+                daily_challenge: "Ежедневный Вызов",
+                daily_desc: "Завершите матричную симуляцию экспертного уровня прямо сейчас, чтобы заработать бонусные серии.",
+                start_now: "Начать Сейчас",
+                streak: "Серия Обучения",
+                total_quizzes: "Всего Квизов",
+                high_score: "Высший Балл",
+                achievements: "Получено Значков",
+                subject_progress: "Аналитика Успеваемости по Предметам",
+                unlocked_achievements: "Достижения и Рубежи",
+                quiz_setup: "Настройка Квиз-Движка Магистратуры",
+                quiz_setup_desc: "Выберите желаемую область знаний, глубокую доменную тему и откалибруйте уровень сложности.",
+                select_stream: "1. Выберите Направление",
+                select_topic: "2. Выберите Модуль/Тему",
+                select_difficulty: "3. Метрика Калибровки",
+                launch_engine: "Инициализировать Квиз-Движок",
+                next_step: "Продолжить",
+                assessment_complete: "Оценка Завершена",
+                assessment_desc: "Метрики производительности успешно агрегированы. Данные сопоставлены с системными логами.",
+                score: "Счет",
+                accuracy: "Точность",
+                xp_gained: "Получено XP",
+                return_dashboard: "Настроить Новую Сессию",
+                ai_tutor_engine: "Нейро-Тьютор ИИ & Многоязычный Решебник Задач",
+                ai_desc: "Получайте мгновенные пошаговые математические выводы, подробный анализ кода или индивидуальные дорожные карты обучения.",
+                tutor_prompt: "Введите Ваш Запрос или Выражение Кода",
+                ai_compute: "Выполнить Симуляционный Анализ Конвейера ИИ",
+                playground_title: "Веб-Лаборатория Разработки в Реальном Времени",
+                playground_desc: "Пишите адаптивные компоненты HTML, настраивайте глобальные утилиты и просматривайте результат мгновенно.",
+                compile_code: "Скомпилировать Матрицу Песочницы и Вывести"
             },
             ar: {
-                heroBadge: "التعلم التفاعلي بالذكاء الاصطناعي",
-                heroTitle: "ارتقِ بمعارفك مع الاختبارات الذكية",
-                heroSub: "استكشف المواد الشاملة، واختبر مهاراتك الدقيقة، وتفاعل على الفور مع معلم الذكاء الاصطناعي المحاكي المتخصص لدينا.",
-                startLearningBtn: "ابدأ التعلم الآن",
-                statTotalScore: "مجموع النقاط",
-                statQuizzesTaken: "الاختبارات المكتملة",
-                statHighScore: "أعلى درجة",
-                statSubjectTitle: "المواد المتتبعة",
-                subjectsHeading: "التخصصات الأكاديمية",
-                subjectsSubtext: "اختر مادة لاختبار معايير المعرفة الخاصة بك",
-                searchPlaceholder: "البحث عن مادة...",
-                backToHome: "العودة للشاشة الرئيسية",
-                setupSubheading: "تكوين معلمات المستوى قبل البدء",
-                selectDifficulty: "اختر مستوى الصعوبة",
-                diffEasy: "سهل",
-                diffMedium: "متوسط",
-                diffHard: "صعب",
-                launchQuiz: "إطلاق التقييم",
-                quizProgressLabel: "السؤال:",
-                nextQuestion: "البند التالي",
-                resultCompleted: "اكتمل التقييم!",
-                resultSubject: "المادة:",
-                resultDifficulty: "الصعوبة:",
-                resultHomeBtn: "لوحة التحكم الرئيسية",
-                resultRetryBtn: "إعادة الاختبار",
-                aiTutorTitle: "معلم الذكاء الاصطناعي الافتراضي لـ QuizMaster",
-                aiTutorOnline: "جلسة المحاكاة عبر الإنترنت جاهزة",
-                aiClearChat: "مسح السجل",
-                aiInputPlaceholder: "اسأل معلم الذكاء الاصطناعي الخاص بك أي شيء...",
-                dashHeading: "لوحة التحكم بالأداء",
-                dashSubtext: "نظرة عامة مفصلة على مقاييس التقدم المحفوظة",
-                dashCumulative: "نقاط الخبرة التراكمية (XP)",
-                dashTotalQuizzes: "إجمالي التقييمات التي تم إجراؤها",
-                dashHighestScore: "أعلى دقة مسجلة",
-                dashSubjectMetrics: "سجل الدرجات الأكاديمي الداخلي",
-                dashResetAll: "إعادة ضبط سجلات التخزين",
-                navHome: "الرئيسية",
-                navTutor: "معلم الذكاء الاصطناعي",
-                navDashboard: "لوحة التحكم",
-                quizPointsText: "نقاط",
-                tutorWelcomeMessage: "مرحباً! أنا معلم الدراسة الافتراضي التفاعلي الخاص بك بالذكاء الاصطناعي. أنا مجهز خصيصاً لـ:\n* حل المسائل الرياضية المعقدة\n* شرح قواعد اللغة الإنجليزية وتراكيبها\n* شرح وترجمة مفردات اللغة العربية بالتفصيل\n* الإجابة على الاستفسارات العلمية في مجالات الفيزياء والكيمياء\n* تقديم نصائح أساسية لزيادة الإنتاجية والدراسة!\n\nكيف يمكنني دعم مسارك التعليمي اليوم؟",
-                aiThinking: "جاري تحليل البيانات وتركيب الإجابة المنطقية..."
+                navigation: "التصفح",
+                nav_dashboard: "لوحة التحكم",
+                nav_quiz: "ساحة الاختبار",
+                nav_tutor: "المعلم الذكي والحلّال",
+                nav_playground: "مختبر المطورين",
+                daily_challenge: "التحدي اليومي",
+                daily_desc: "أكمل مصفوفة المحاكاة ذات المستوى الخبير الآن لتكسب سلاسل مكافآت متتالية.",
+                start_now: "ابدأ الآن",
+                streak: "سلسلة التعلم",
+                total_quizzes: "إجمالي الاختبارات",
+                high_score: "أعلى درجة",
+                achievements: "الشارات المكتسبة",
+                subject_progress: "تحليلات الأداء الأكاديمي",
+                unlocked_achievements: "الإنجازات والمحطات",
+                quiz_setup: "تكوين محرك الاختبار الرئيسي",
+                quiz_setup_desc: "حدد مسار النطاق المطلوب، وتتبع الموضوع العميق، ومستويات معايرة الصعوبة المخصصة.",
+                select_stream: "1. اختر مجال الدراسة",
+                select_topic: "2. اختر الوحدة أو الموضوع",
+                select_difficulty: "3. مقياس المعايرة",
+                launch_engine: "تشغيل محرك الاختبار الديناميكي",
+                next_step: "المتابعة",
+                assessment_complete: "تم الانتهاء من التقييم",
+                assessment_desc: "تم تجميع مقاييس الأداء بنجاح. تم تعيين البيانات إلى سجلات النظام.",
+                score: "النتيجة",
+                accuracy: "الدقة",
+                xp_gained: "نقاط الخبرة المكتسبة",
+                return_dashboard: "تكوين جلسة جديدة",
+                ai_tutor_engine: "معلم الذكاء الاصطناعي العصبي وحلال الواجبات متعدد اللغات",
+                ai_desc: "احصل على اشتقاقات رياضية فورية خطوة بخطوة، أو تحليل مفصل للكود، أو خطط دراسية مخصصة.",
+                tutor_prompt: "أدخل استفسارك أو تعبير الكود الخاص بك",
+                ai_compute: "تنفيذ تحليل محاكاة خط أنابيب الذكاء الاصطناعي",
+                playground_title: "مختبر تطوير الويب في الوقت الحقيقي",
+                playground_desc: "اكتب مكونات HTML متجاوبة، وقم بتكوين فئات المرافق العالمية، وعاين المكونات مباشرة.",
+                compile_code: "ترجمة كود المجلد وتركيب المخرجات"
             }
         };
 
-        // ENTIRE ACADEMIC SUBJECT TRACKING MATRIX METADATA CONFIGURATION ARRAY
-        const subjectsData = [
-            { id: "mathematics", icon: "fa-solid fa-calculator", color: "from-blue-500 to-cyan-500", name: { en: "Mathematics", uz: "Matematika", ru: "Математика", ar: "الرياضيات" } },
-            { id: "physics", icon: "fa-solid fa-atom", color: "from-purple-500 to-indigo-500", name: { en: "Physics", uz: "Fizika", ru: "Физика", ar: "الفيزياء" } },
-            { id: "chemistry", icon: "fa-solid fa-flask-vial", color: "from-emerald-500 to-teal-500", name: { en: "Chemistry", uz: "Kimyo", ru: "Химия", ar: "الكيمياء" } },
-            { id: "biology", icon: "fa-solid fa-dna", color: "from-pink-500 to-rose-500", name: { en: "Biology", uz: "Biologiya", ru: "Биология", ar: "علم الأحياء" } },
-            { id: "history", icon: "fa-solid fa-landmark", color: "from-amber-500 to-orange-500", name: { en: "History", uz: "Tarix", ru: "История", ar: "التاريخ" } },
-            { id: "geography", icon: "fa-solid fa-earth-americas", color: "from-sky-500 to-blue-600", name: { en: "Geography", uz: "Geografiya", ru: "География", ar: "الجغرافيا" } },
-            { id: "computerscience", icon: "fa-solid fa-terminal", color: "from-slate-700 to-slate-900", name: { en: "Computer Science", uz: "Informatika", ru: "Informatika", ar: "علوم الحاسوب" } },
-            { id: "englishlanguage", icon: "fa-solid fa-language", color: "from-violet-500 to-purple-600", name: { en: "English Language", uz: "Ingliz Tili", ru: "Английский Язык", ar: "اللغة الإنجليزية" } },
-            { id: "russianlanguage", icon: "fa-solid fa-font", color: "from-red-500 to-pink-600", name: { en: "Russian Language", uz: "Rus Tili", ru: "Русский Язык", ar: "اللغة الروسية" } },
-            { id: "arabiclanguage", icon: "fa-solid fa-pen-nib", color: "from-emerald-600 to-green-700", name: { en: "Arabic Language", uz: "Arab Tili", ru: "Арабский Язык", ar: "اللغة العربية" } },
-            { id: "nativelanguage", icon: "fa-solid fa-comments", color: "from-indigo-400 to-cyan-500", name: { en: "Native Language", uz: "Ona Tili", ru: "Родной Язык", ar: "اللغة الأم" } },
-            { id: "literature", icon: "fa-solid fa-book-open", color: "from-amber-600 to-red-700", name: { en: "Literature", uz: "Adabiyot", ru: "Литература", ar: "الأدب" } },
-            { id: "logic", icon: "fa-solid fa-lightbulb", color: "from-yellow-500 to-amber-600", name: { en: "Logic", uz: "Mantiq", ru: "Логика", ar: "المنطق" } },
-            { id: "astronomy", icon: "fa-solid fa-user-astronaut", color: "from-fuchsia-600 to-purple-900", name: { en: "Astronomy", uz: "Astronomiya", ru: "Астрономия", ar: "علم الفلك" } }
-        ];
-
-        // CENTRAL COMPREHENSIVE REPOSITORY FOR QUIZ QUESTIONS
-        const quizQuestionsPool = {
-            mathematics: {
-                easy: [
-                    { question: { en: "What is 15 + 27?", uz: "15 + 27 nechaga teng?", ru: "Сколько будет 15 + 27?", ar: "ما هو حاصل 15 + 27؟" }, options: ["32", "42", "45", "39"], answer: "42" },
-                    { question: { en: "Solve for x: 2x = 10", uz: "X ni toping: 2x = 10", ru: "Решите для x: 2x = 10", ar: "أوجد قيمة x: 2x = 10" }, options: ["2", "4", "5", "10"], answer: "5" }
-                ],
-                medium: [
-                    { question: { en: "What is the square root of 144?", uz: "144 ning kvadrat ildizi nechaga teng?", ru: "Каков квадратный корень из 144?", ar: "ما هو الجذر التربيعي للعدد 144؟" }, options: ["10", "11", "12", "14"], answer: "12" },
-                    { question: { en: "What is the area of a triangle with base 6 and height 4?", uz: "Asosi 6 va balandligi 4 bo'lgan uchburchakning yuzini toping.", ru: "Какова площадь треугольника с основанием 6 и высотой 4?", ar: "ما هي مساحة مثلث قاعدته 6 وارتفاعه 4؟" }, options: ["12", "24", "10", "18"], answer: "12" }
-                ],
-                hard: [
-                    { question: { en: "What is the derivative of x^2?", uz: "x^2 ning hosilasi nimaga teng?", ru: "Какова производная от x^2?", ar: "ما هي مشتقة الداله x^2؟" }, options: ["x", "2", "2x", "x^3"], answer: "2x" }
-                ]
+        // KNOWLEDGE ENGINE DATA BLOCK
+        const repositorySyllabus = {
+            computer_science: {
+                name: { en: "Computer Science", uz: "Kompyuter Ilmlari", ru: "Компьютерные Науки", ar: "علوم الحاسوب" },
+                topics: {
+                    ai_deeplearning: { en: "Neural Nets & Deep Learning", uz: "Neyron Tarmoqlari va Deep Learning", ru: "Нейросети и Глубокое Обучение", ar: "الشبكات العصبية والتعلم العميق" },
+                    algorithms: { en: "Graph Matrices & Algorithms", uz: "Graflar va Murakkab Algoritmlar", ru: "Графовые Матрицы и Алгоритмы", ar: "مصفوفات الرسوم البيانية والخوارزميات" }
+                }
             },
             physics: {
-                easy: [
-                    { question: { en: "What is the chemical or physical formula for speed?", uz: "Tezlikning formulasi qaysi?", ru: "Какова формула скорости?", ar: "ما هي صيغة السرعة؟" }, options: ["v = d/t", "v = d*t", "v = m*a", "v = E/c"], answer: "v = d/t" }
-                ],
-                medium: [
-                    { question: { en: "What unit measures electrical resistance?", uz: "Elektr qarshiligi qaysi birlikda o'lchanadi?", ru: "В каких единицах измеряется электрическое сопротивление?", ar: "ما هي الوحدة التي تقيس المقاومة الكهربائية؟" }, options: ["Volt", "Ampere", "Watt", "Ohm"], answer: "Ohm" }
-                ],
-                hard: [
-                    { question: { en: "What is the value of speed of light in vacuum?", uz: "Vakuumdagi yorug'lik tezligi qiymati qancha?", ru: "Каково значение скорости света в вакууме?", ar: "ما هي قيمة سرعة الضوء في الفراغ؟" }, options: ["300,000 km/s", "150,000 km/s", "3,000 km/s", "1,000,000 km/s"], answer: "300,000 km/s" }
-                ]
-            },
-            chemistry: {
-                easy: [
-                    { question: { en: "What is the formula for Water?", uz: "Suvning formulasi qanday?", ru: "Какова формула воды?", ar: "ما هي الصيغة الكيميائية للماء؟" }, options: ["CO2", "H2O", "NaCl", "O2"], answer: "H2O" }
-                ],
-                medium: [
-                    { question: { en: "What is the atomic weight of Hydrogen approximate?", uz: "Vodorodning atom og'irligi taxminan qancha?", ru: "Каков примерно атомный вес водорода?", ar: "ما هو الوزن الذري التقريبي للهيدروجين؟" }, options: ["1", "12", "16", "4"], answer: "1" }
-                ],
-                hard: [
-                    { question: { en: "Which gas is known as Laughing Gas?", uz: "Qaysi gaz kulgi gazi deb ataladi?", ru: "Какой газ называют веселящим газом?", ar: "أي غاز يعرف بغاز الضحك؟" }, options: ["NO2", "N2O", "CO", "CH4"], answer: "N2O" }
-                ]
-            },
-            biology: {
-                easy: [
-                    { question: { en: "Which organ pumps blood?", uz: "Qaysi organ qonni haydaydi?", ru: "Какой орган перекачивает кровь?", ar: "أي عضو يضخ الدم؟" }, options: ["Lungs", "Brain", "Heart", "Liver"], answer: "Heart" }
-                ],
-                medium: [
-                    { question: { en: "What process do plants use to make food?", uz: "O'simliklar ozuqa tayyorlash uchun qaysi jarayondan foydalanadi?", ru: "Какой процесс используют растения для производства пищи?", ar: "ما هي العملية التي تستخدمها النباتات لصنع الغذاء؟" }, options: ["Respiration", "Photosynthesis", "Digestion", "Osmosis"], answer: "Photosynthesis" }
-                ],
-                hard: [
-                    { question: { en: "Where is DNA primarily stored in human cells?", uz: "Inson hujayrasida DNK asosan qayerda saqlanadi?", ru: "Где преимущественно хранится ДНК в клетках человека?", ar: "أين يتم تخزين الحمض النووي DNA بشكل أساسي في الخلايا البشرية؟" }, options: ["Cytoplasm", "Ribosome", "Nucleus", "Membrane"], answer: "Nucleus" }
-                ]
-            },
-            history: {
-                easy: [
-                    { question: { en: "When did World War II end?", uz: "Ikkinchi jahon urushi qachon tugagan?", ru: "Когда закончилась Вторая мировая война?", ar: "متى انتهت الحرب العالمية الثانية؟" }, options: ["1918", "1939", "1945", "1950"], answer: "1945" }
-                ],
-                medium: [
-                    { question: { en: "Who built the Taj Mahal?", uz: "Toj Mahalni kim qurdirgan?", ru: "Кто построил Тадж-Махал?", ar: "من الذي بنى تاج محل؟" }, options: ["Akbar", "Shah Jahan", "Babur", "Humayun"], answer: "Shah Jahan" }
-                ],
-                hard: [
-                    { question: { en: "In what year did the French Revolution start?", uz: "Fransiya inqilobi qaysi yilda boshlangan?", ru: "В каком году началась Французская революция?", ar: "في أي عام بدأت الثورة الفرنسية؟" }, options: ["1789", "1799", "1812", "1689"], answer: "1789" }
-                ]
-            },
-            geography: {
-                easy: [
-                    { question: { en: "What is the capital of France?", uz: "Fransiyaning poytaxti qaysi?", ru: "Какая столица Франции?", ar: "ما هي عاصمة فرنسا؟" }, options: ["Berlin", "London", "Madrid", "Paris"], answer: "Paris" }
-                ],
-                medium: [
-                    { question: { en: "Which is the longest river on Earth?", uz: "Yerdagi eng uzun daryo qaysi?", ru: "Какая самая длинная река на Земле?", ar: "ما هو أطول نهر على الأرض؟" }, options: ["Amazon", "Nile", "Yangtze", "Mississippi"], answer: "Nile" }
-                ],
-                hard: [
-                    { question: { en: "Which country has the most natural lakes?", uz: "Qaysi davlatda eng ko'p tabiiy ko'llar mavjud?", ru: "В какой стране больше всего природных озер?", ar: "أي دولة تمتلك أكبر عدد من البحيرات الطبيعية؟" }, options: ["Canada", "USA", "Russia", "Brazil"], answer: "Canada" }
-                ]
-            },
-            computerscience: {
-                easy: [
-                    { question: { en: "What does CPU stand for?", uz: "CPU qanday ma'noni anglatadi?", ru: "Что означает CPU?", ar: "ماذا يعني الاختصار CPU؟" }, options: ["Central Processing Unit", "Computer Personal Unit", "Central Power Unit", "Core Processing Utility"], answer: "Central Processing Unit" }
-                ],
-                medium: [
-                    { question: { en: "Which language is used for web styling?", uz: "Veb dizayn uslublarini yaratishda qaysi tildan foydalaniladi?", ru: "Какой язык используется для оформления веб-страниц?", ar: "ما هي اللغة المستخدمة لتنسيق صفحات الويب؟" }, options: ["HTML", "Python", "CSS", "SQL"], answer: "CSS" }
-                ],
-                hard: [
-                    { question: { en: "What is the time complexity of binary search?", uz: "Binar qidiruvning vaqt murakkabligi nima?", ru: "Какова временная сложность бинарного поиска?", ar: "ما هو التعقيد الزمني للبحث الثنائي؟" }, options: ["O(n)", "O(1)", "O(n log n)", "O(log n)"], answer: "O(log n)" }
-                ]
-            },
-            englishlanguage: {
-                easy: [
-                    { question: { en: "Choose the correct plural form: 'Child'", uz: "'Child' so'zining ko'plik shaklini tanlang.", ru: "Выберите правильную форму множественного числа: 'Child'", ar: "اختر صيغة الجمع الصحيحة لكلمة: 'Child'" }, options: ["Childs", "Children", "Childrens", "Childes"], answer: "Children" }
-                ],
-                medium: [
-                    { question: { en: "Identify the past participle of 'Fly'", uz: "'Fly' fe'lining uchinchi shaklini toping.", ru: "Укажите причастие прошедшего времени от 'Fly':", ar: "حدد صيغة اسم المفعول (التصريف الثالث) للفعل 'Fly':" }, options: ["Flew", "Flown", "Flying", "Flyed"], answer: "Flown" }
-                ],
-                hard: [
-                    { question: { en: "Which sentence uses the subjunctive mood?", uz: "Qaysi gapda istak-shart mayli ishlatilgan?", ru: "В каком предложении используется сослагательное наклонение?", ar: "أي الجمل التالية تستخدم صيغة الشرط/الافتراض؟" }, options: ["If I was you, I'd go.", "If I were you, I would go.", "I will go if you go.", "I am going there now."], answer: "If I were you, I would go." }
-                ]
-            },
-            russianlanguage: {
-                easy: [
-                    { question: { en: "What is the Russian word for 'Hello'?", uz: "Rus tilida 'Salom' qanday bo'ladi?", ru: "Как будет по-русски 'Hello'?", ar: "ما هي الكلمة الروسية التي تعني 'مرحباً'؟" }, options: ["Пока", "Привет", "Спасибо", "Пожалуйста"], answer: "Привет" }
-                ],
-                medium: [
-                    { question: { en: "Which of these is a female noun in Russian?", uz: "Qaysi ot rus tilida ayol jinsiga mansub?", ru: "Какое из этих существительных женского рода?", ar: "أي من هذه الأسماء مؤنث في اللغة الروسية؟" }, options: ["Кот", "Дом", "Книга", "Окно"], answer: "Книга" }
-                ],
-                hard: [
-                    { question: { en: "How many cases are there in the Russian language?", uz: "Rus tilida nechta kelishik bor?", ru: "Сколько падежей в русском языке?", ar: "كم عدد الحالات الإعرابية (الجر والرفع..) في اللغة الروسية؟" }, options: ["4", "5", "6", "7"], answer: "6" }
-                ]
-            },
-            arabiclanguage: {
-                easy: [
-                    { question: { en: "What does 'Shukran' mean?", uz: "'Shukran' so'zi qanday ma'noni anglatadi?", ru: "Что значит 'Шукран'?", ar: "ماذا تعني كلمة 'شكراً'؟" }, options: ["Please", "Goodbye", "Thank you", "Welcome"], answer: "Thank you" }
-                ],
-                medium: [
-                    { question: { en: "What is the plural of 'Kitab' (Book)?", uz: "'Kitab' so'zining ko'plik shakli nima?", ru: "Каково множественное число от 'Китаб' (Книга)?", ar: "ما هو جمع كلمة 'كتاب'؟" }, options: ["Katib", "Kutub", "Kitabat", "Maktub"], answer: "Kutub" }
-                ],
-                hard: [
-                    { question: { en: "Identify the root type of 'Istiqlal'", uz: "'Istiqlal' so'zining o'zagini toping.", ru: "Определите корень слова 'Истикляль'", ar: "ما هو الجذر الثلاثي لكلمة 'استقلال'؟" }, options: ["ق-ل-ل", "س-ق-ل", "ق-و-ل", "ق-ب-л"], answer: "ق-ل-ل" }
-                ]
-            },
-            nativelanguage: {
-                easy: [
-                    { question: { en: "Identify the main primary vowels.", uz: "Asosiy unli tovushlarni aniqlang.", ru: "Определите основные гласные звуки.", ar: "حدد الحروف المصوتة الأساسية." }, options: ["A, O', I", "B, D, F", "X, Y, Z", "M, N, L"], answer: "A, O', I" }
-                ],
-                medium: [
-                    { question: { en: "What part of speech modifies a verb?", uz: "Fe'lga bog'lanib, uning belgisini bildiradigan so'z turkumi qaysi?", ru: "Какая часть речи обозначает признак действия?", ar: "ما هو الجزء من الكلام الذي يصف الفعل؟" }, options: ["Noun / Ot", "Adverb / Ravish", "Adjective / Sifat", "Pronoun / Olmosh"], answer: "Adverb / Ravish" }
-                ],
-                hard: [
-                    { question: { en: "What is a compound complex sentence configuration called?", uz: "Qo'shma gaplarning qaysi turida qismlar teng huquqli bo'lmaydi?", ru: "Как называется сложноподчиненное предложение?", ar: "ماذا يسمى التركيب النحوي للجملة المعقدة التابعة؟" }, options: ["Teng bog'langan qo'shma gap", "Ergashgan gapli qo'shma gap", "Bog'lovchisiz qo'shma gap", "Sodda gap"], answer: "Ergashgan gapli qo'shma gap" }
-                ]
-            },
-            literature: {
-                easy: [
-                    { question: { en: "Who wrote 'Romeo and Juliet'?", uz: "'Romeo va Juletta' asari muallifi kim?", ru: "Кто написал 'Ромео и Джульетту'?", ar: "من كتب 'روميو وجولييت'؟" }, options: ["Charles Dickens", "Leo Tolstoy", "William Shakespeare", "Mark Twain"], answer: "William Shakespeare" }
-                ],
-                medium: [
-                    { question: { en: "Who is the author of 'O'tkan Kunlar'?", uz: "'O'tkan kunlar' romani muallifi kim?", ru: "Кто автор романа 'Минувшие дни'?", ar: "من هو مؤلف رواية 'الأيام الخوالي' (O'tkan Kunlar)؟" }, options: ["Cho'lpon", "Abdulla Qodiriy", "Gafur Gulom", "Oybek"], answer: "Abdulla Qodiriy" }
-                ],
-                hard: [
-                    { question: { en: "Which epic poem was compiled by Homer?", uz: "Gomer qalamiga mansub doston qaysi?", ru: "Какая эпическая поэма была написана Гомером?", ar: "ما هي الملحمة الشعرية الشهيرة التي ألفها هوميروس؟" }, options: ["The Odyssey", "The Divine Comedy", "Faust", "Beowulf"], answer: "The Odyssey" }
-                ]
-            },
-            logic: {
-                easy: [
-                    { question: { en: "If all birds fly and a sparrow is a bird, does a sparrow fly?", uz: "Agar hamma qushlar uchsa va chumchuq qush bo'lsa, chumchuq uchadimi?", ru: "Если все птицы летают, а воробей — птица, летает ли воробей?", ar: "إذا كانت جميع الطيور تطير والعصفور طائر، فهل يطير العصفور؟" }, options: ["Yes", "No", "Cannot be determined", "Sometimes"], answer: "Yes" }
-                ],
-                medium: [
-                    { question: { en: "Complete the pattern: 2, 4, 8, 16, ...", uz: "Ketma-ketlikni to'ldiring: 2, 4, 8, 16, ...", ru: "Продолжите ряд: 2, 4, 8, 16, ...", ar: "أكمل النمط التالي: 2، 4، 8، 16، ..." }, options: ["20", "24", "32", "64"], answer: "32" }
-                ],
-                hard: [
-                    { question: { en: "A is the father of B, but B is not the son of A. What is B?", uz: "A - B ning otasi, lekin B - A ning o'g'li emas. B kim?", ru: "А — отец Б, но Б — не сын А. Кто такой Б?", ar: "أ هو والد ب، ولكن ب ليس ابن أ. ماذا تكون ب؟" }, options: ["Mother", "Daughter", "Brother", "Uncle"], answer: "Daughter" }
-                ]
-            },
-            astronomy: {
-                easy: [
-                    { question: { en: "Which planet is closest to the Sun?", uz: "Qaysi sayyora Quyoshga eng yaqin?", ru: "Какая планета ближе всего к Солнцу?", ar: "أي كوكب هو الأقرب إلى الشمس؟" }, options: ["Venus", "Mars", "Mercury", "Earth"], answer: "Mercury" }
-                ],
-                medium: [
-                    { question: { en: "What is the largest planet in our solar system?", uz: "Quyosh tizimidagi eng katta sayyora qaysi?", ru: "Какая самая большая планета в нашей солнечной системе?", ar: "ما هو أكبر كوكب في نظامنا الشمسي؟" }, options: ["Saturn", "Jupiter", "Neptune", "Uranus"], answer: "Jupiter" }
-                ],
-                hard: [
-                    { question: { en: "What galaxy is our Solar System located in?", uz: "Bizning Quyosh tizimimiz qaysi galaktikada joylashgan?", ru: "В какой галактике находится наша Солнечная система?", ar: "في أي مجرة يقع نظامنا الشمسي؟" }, options: ["Andromeda", "Milky Way", "Triangulum", "Sombrero"], answer: "Milky Way" }
-                ]
+                name: { en: "Quantum Physics", uz: "Kvant Fizikasi", ru: "Квантовая Физика", ar: "الفيزياء الكمية" },
+                topics: {
+                    quantum_mechanics: { en: "Wave Functions & Mechanics", uz: "To'lqin Funksiyalari va Mexanika", ru: "Волновые Функции и Механика", ar: "ميكانيكا الكم والدوال الموجية" },
+                    relativity: { en: "Space-Time Relativity Matrix", uz: "Fazoviy-Vaqt Nisbiylik Nazorati", ru: "Матрица Относительности Пространства-Времени", ar: "مصفوفة نسبية الزمان والمكان" }
+                }
             }
         };
 
-        // APPLICATION RUNTIME CONFIGURATION VARIABLE MUTATION MANAGEMENT
-        let currentLang = "en";
-        let localProgressState = { totalScore: 0, quizzesTaken: 0, highestPercent: 0, subjectLogs: {} };
-        
-        let activeQuizContext = {
-            subjectId: "",
-            difficulty: "easy",
-            questions: [],
-            currentIndex: 0,
-            score: 0,
-            timerInterval: null,
-            secondsLeft: 0,
-            selectedOptionThisQuestion: null
+        const questionBank = {
+            computer_science: {
+                ai_deeplearning: {
+                    easy: [
+                        { q: "What is the standard activation function used to prevent vanishing gradient in deep hidden layers?", o: ["ReLU", "Sigmoid", "Tanh", "Linear"], a: 0, exp: "ReLU outputs x if x > 0, ensuring non-vanishing derivatives for positive states." }
+                    ],
+                    medium: [
+                        { q: "Which optimization method computes adaptive learning rates for each individual parameter?", o: ["Stochastic Gradient Descent", "Adam Optimization Matrix", "RMSprop Dynamic Engine", "Nesterov Momentum"], a: 1, exp: "Adam leverages combinations of exponentially decaying averages of past squared gradients and gradients." }
+                    ],
+                    hard: [
+                        { q: "In a Transformer layout architecture, how does the self-attention computational complexity scale relative to sequence span length $N$?", o: ["$\mathcal{O}(N)$ Linear Matrix", "$\mathcal{O}(N \log N)$ Spectral", "$\mathcal{O}(N^2)$ Quadratic Complexity", "$\bullet(2^N)$ Exponential"], a: 2, exp: "Every token computes interaction scalar values against every other token, driving a structural quadratic matrix scaling factor $\mathcal{O}(N^2)$." }
+                    ],
+                    expert: [
+                        { q: "When managing micro-architectural pipelines under a Transformer layer, which formulation prevents internal structural covariant shifting during forward optimization sequences?", o: ["Layer Normalization via Scaling Vectorization", "Batch Normalization running mean projections", "RMSNorm skipping mean computation vectors", "Cosine Annealing schedule functions"], a: 2, exp: "RMSNorm regularizes the neural activations according to root mean square value calculations, cutting latency down significantly." },
+                        { q: "What mathematical challenge does gradient clipping primarily resolve during backpropagation through time (BPTT)?", o: ["Vanishing Gradients", "Exploding Gradients Matrix", "Overfitting Convergence", "Loss Function Staleness"], a: 1, exp: "Gradient clipping scales down gradients that exceed a specific threshold, preventing catastrophic weight updates." },
+                        { q: "Which loss calculation is mathematically optimal for multi-class categorization topologies?", o: ["Mean Squared Error", "Categorical Cross-Entropy Formula", "Binary Logistic Log-loss Matrix", "Huber Loss Vector"], a: 1, exp: "Categorical Cross-Entropy computes the divergence between target distributions and softmax classification outputs." },
+                        { q: "What architectural asset does an explicit Residual Connection ($x + f(x)$) guarantee in Deep Nets?", o: ["Unbounded mathematical parameter size inflation", "Direct identity mapping gradient highway paths", "Enforced weight orthgonal optimization fields", "Dimensional compression"], a: 1, exp: "Residual lines allow loss mathematical signals to flow backwards freely via addition operations without multiplicative decay loops." },
+                        { q: "What structural operation occurs within a standard multi-head attention projection space?", o: ["Linear mapping onto sub-spaces before calculation", "Asynchronous convolution across layer horizons", "Recurrent cell compression matrix updates", "Stochastic quantization"], a: 0, exp: "Inputs are projected through learned weight matrices into Query, Key, and Value arrays partitioned across distinct learning attention heads." }
+                    ]
+                }
+            }
         };
 
-        // CHAT MEMORY ARRAY MATRIX FOR SIMULATED RESPONSES
-        let tutorMessageHistory = [];
+        // LOCAL PERSISTENT SYSTEM ARCHITECTURE
+        let systemState = {
+            currentLanguage: 'en',
+            currentTheme: 'dark',
+            streak: 1,
+            totalQuizzes: 0,
+            highestScore: 0,
+            progress: { computer_science: 25, physics: 10 },
+            unlockedBadges: []
+        };
 
-        // INITIALIZATION ORCHESTRATION PIPELINE
-        window.addEventListener("DOMContentLoaded", () => {
-            loadStateFromStorage();
-            detectThemePreference();
-            buildSubjectGridInterface();
-            changeLanguage(currentLang);
-            navigateTo('home');
+        let activeQuizState = {
+            stream: "", topic: "", difficulty: "",
+            currentQuestions: [], currentQuestionIndex: 0,
+            score: 0, totalQuestions: 0, timerInterval: null,
+            timeRemaining: 30, selectedThisQuestion: false
+        };
+
+        let currentSelectedTutorTask = "math";
+
+        // INITIALIZATION ORCHESTRATOR
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSystemState();
+            applyThemeState();
+            changeLanguage(systemState.currentLanguage);
+            populateQuizStreams();
+            renderDashboardMetrics();
         });
 
-        // VIEW PORT NAVIGATION SWITCHBOARD CONTROL ROUTINE
-        function navigateTo(targetViewId) {
-            // Deselect all active classes from navigation elements
-            document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("nav-link-active"));
-            
-            // Apply active styles to specific layout paths if identified
-            const liveNavElement = document.getElementById(`nav-${targetViewId}`);
-            if (liveNavElement) liveNavElement.classList.add("nav-link-active");
+        function saveSystemState() {
+            localStorage.setItem('quizmaster_ai_state_v3', JSON.stringify(systemState));
+        }
 
-            // Toggle layout panels matching targets explicitly
-            document.querySelectorAll(".view-section").forEach(sec => {
-                if(sec.id === `view-${targetViewId}`) {
-                    sec.classList.remove("hidden");
-                } else {
-                    sec.classList.add("hidden");
+        function loadSystemState() {
+            const raw = localStorage.getItem('quizmaster_ai_state_v3');
+            if (raw) {
+                try { systemState = JSON.parse(raw); } catch (e) { console.error("Malformed state sequence reset.", e); }
+            }
+        }
+
+        // VISUAL LAYER CONTROLLERS (THEME & LANGUAGE)
+        function toggleTheme() {
+            systemState.currentTheme = systemState.currentTheme === 'dark' ? 'light' : 'dark';
+            saveSystemState();
+            applyThemeState();
+        }
+
+        function applyThemeState() {
+            const body = document.body;
+            const icon = document.getElementById("themeIcon");
+            if (systemState.currentTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                body.classList.remove('light');
+                icon.className = "fas fa-sun text-lg text-amber-400";
+            } else {
+                document.documentElement.classList.remove('dark');
+                body.classList.add('light');
+                icon.className = "fas fa-moon text-lg text-slate-700";
+            }
+        }
+
+        function changeLanguage(lang) {
+            systemState.currentLanguage = lang;
+            saveSystemState();
+            document.getElementById("langSelect").value = lang;
+
+            if (lang === 'ar') {
+                document.body.classList.add('rtl-layout');
+            } else {
+                document.body.classList.remove('rtl-layout');
+            }
+
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (i18nDictionary[lang] && i18nDictionary[lang][key]) {
+                    el.innerText = i18nDictionary[lang][key];
                 }
             });
 
-            // Specific lazy updating checks triggers
-            if(targetViewId === 'dashboard') {
-                renderDashboardMetrics();
-            }
-            if(targetViewId === 'tutor' && tutorMessageHistory.length === 0) {
-                initializeDefaultTutorMessage();
-            }
-            
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            populateQuizStreams();
+            renderDashboardMetrics();
         }
 
-        // SCROLL RE-ANCHOR FOR HERO LINK CALL TO ACTION
-        function scrollToSubjects() {
-            document.getElementById('subject-search-anchor').scrollIntoView({ behavior: 'smooth' });
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(section => {
+                section.classList.add("hidden");
+                section.classList.remove("block");
+            });
+            const targetSection = document.getElementById(`tab-${tabId}`);
+            if (targetSection) {
+                targetSection.classList.remove("hidden");
+                targetSection.classList.add("block");
+            }
+
+            document.querySelectorAll("#sidebarMenu button").forEach(btn => {
+                btn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-left hover:bg-slate-200/60 dark:hover:bg-slate-800/50 text-slate-800 dark:text-slate-200";
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-left bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-600/20";
+            }
         }
 
-        // RENDER OPERATIONAL SUBJECT SELECTION CARDS
-        function buildSubjectGridInterface() {
-            const grid = document.getElementById("subjectGrid");
-            grid.innerHTML = "";
+        // DASHBOARD RE-RENDER DATA PIPELINE
+        function renderDashboardMetrics() {
+            document.getElementById("stat-streak").innerText = `${systemState.streak} ${systemState.currentLanguage === 'uz' ? 'Kun' : systemState.currentLanguage === 'ru' ? 'Дней' : systemState.currentLanguage === 'ar' ? 'أيام' : 'Days'}`;
+            document.getElementById("stat-quizzes").innerText = systemState.totalQuizzes;
+            document.getElementById("stat-score").innerText = `${systemState.highestScore} XP`;
 
-            subjectsData.forEach(sub => {
-                const card = document.createElement("div");
-                card.className = "glass-card rounded-2xl p-6 cursor-pointer flex flex-col justify-between space-y-4 shadow-sm";
-                card.setAttribute("data-subject-id", sub.id);
-                card.onclick = () => routeToQuizSetup(sub.id);
+            // Calculate Badges
+            let badgeCount = 0;
+            if (systemState.totalQuizzes > 0) badgeCount++;
+            if (systemState.highestScore >= 100) badgeCount++;
+            if (systemState.streak >= 3) badgeCount++;
+            if (systemState.progress.computer_science >= 50) badgeCount++;
+            document.getElementById("stat-badges").innerText = `${badgeCount} / 4`;
 
-                card.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="w-12 h-12 bg-gradient-to-br ${sub.color} rounded-xl text-white flex items-center justify-center text-xl shadow-md">
-                            <i class="${sub.icon}"></i>
+            // Analytics Progress Tracks
+            const container = document.getElementById("subject-progress-container");
+            container.innerHTML = "";
+            Object.keys(repositorySyllabus).forEach(streamKey => {
+                const streamData = repositorySyllabus[streamKey];
+                const value = systemState.progress[streamKey] || 0;
+                const name = streamData.name[systemState.currentLanguage] || streamData.name['en'];
+                container.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-sm mb-1.5 font-medium">
+                            <span>${name}</span>
+                            <span class="font-bold font-mono text-indigo-600 dark:text-indigo-400">${value}%</span>
                         </div>
-                        <h3 class="text-lg font-bold tracking-tight field-title-translatable" data-en="${sub.name.en}" data-uz="${sub.name.uz}" data-ru="${sub.name.ru}" data-ar="${sub.name.ar}">${sub.name[currentLang]}</h3>
-                    </div>
-                    <div class="pt-2 flex items-center justify-between text-xs font-semibold text-indigo-500 dark:text-indigo-400">
-                        <span class="uppercase tracking-wider">Configure Assessment</span>
-                        <i class="fa-solid fa-chevron-right transition-transform group-hover:translate-x-1"></i>
-                    </div>
-                `;
-                grid.appendChild(card);
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div class="bg-indigo-500 h-2 rounded-full" style="width: ${value}%"></div>
+                        </div>
+                    </div>`;
+            });
+
+            // Achievements Matrix Grid
+            const achievements = [
+                { id: "first_blood", title: "Genesis Kernel", desc: "Complete 1 platform session", icon: "fa-rocket", cond: systemState.totalQuizzes > 0 },
+                { id: "score_lord", title: "Centurion Metric", desc: "Gain 100+ XP in calculations", icon: "fa-bolt", cond: systemState.highestScore >= 100 },
+                { id: "streak_master", title: "Quantum Lock", desc: "Maintain 3+ days consistency", icon: "fa-link", cond: systemState.streak >= 3 },
+                { id: "cs_wizard", title: "Architect Prime", desc: "Reach 50%+ CS Domain data mapping", icon: "fa-terminal", cond: systemState.progress.computer_science >= 50 }
+            ];
+
+            const grid = document.getElementById("achievementsGrid");
+            grid.innerHTML = "";
+            achievements.forEach(ach => {
+                const active = ach.cond;
+                grid.innerHTML += `
+                    <div class="p-4 rounded-xl border text-center transition-all ${active ? 'border-indigo-500/30 bg-indigo-500/5 text-slate-800 dark:text-white' : 'border-slate-200 dark:border-white/5 opacity-40 text-slate-400'}">
+                        <i class="fas ${ach.icon} text-2xl mb-2 ${active ? 'text-indigo-500 dark:text-indigo-400' : ''}"></i>
+                        <h4 class="text-xs font-bold">${ach.title}</h4>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">${ach.desc}</p>
+                    </div>`;
             });
         }
 
-        // TEXT INTERACTION LIVE INPUT FILTERING FOR SUBJECT CARDS
-        function filterSubjects() {
-            const query = document.getElementById("subjectSearch").value.toLowerCase().trim();
-            document.querySelectorAll("#subjectGrid > div").forEach(card => {
-                const titleNode = card.querySelector(".field-title-translatable");
-                const searchScopeText = (titleNode.getAttribute("data-en") + " " + titleNode.getAttribute("data-uz") + " " + titleNode.getAttribute("data-ru") + " " + titleNode.getAttribute("data-ar")).toLowerCase();
-                if (searchScopeText.includes(query)) {
-                    card.classList.remove("hidden");
-                } else {
-                    card.classList.add("hidden");
-                }
+        // SYLLABUS OPTION GENERATORS
+        function populateQuizStreams() {
+            const streamSelect = document.getElementById("quiz-stream");
+            if (!streamSelect) return;
+            streamSelect.innerHTML = "";
+            Object.keys(repositorySyllabus).forEach(key => {
+                const name = repositorySyllabus[key].name[systemState.currentLanguage] || repositorySyllabus[key].name['en'];
+                streamSelect.innerHTML += `<option value="${key}">${name}</option>`;
+            });
+            populateQuizSubjects();
+        }
+
+        function populateQuizSubjects() {
+            const streamKey = document.getElementById("quiz-stream").value;
+            const topicSelect = document.getElementById("quiz-topic");
+            if (!topicSelect || !streamKey) return;
+            topicSelect.innerHTML = "";
+            const topics = repositorySyllabus[streamKey].topics;
+            Object.keys(topics).forEach(key => {
+                const name = topics[key][systemState.currentLanguage] || topics[key]['en'];
+                topicSelect.innerHTML += `<option value="${key}">${name}</option>`;
             });
         }
 
-        // PRE-LAUNCH QUIZ ROUTING SETUP PARSING
-        function routeToQuizSetup(subjectId) {
-            const subject = subjectsData.find(s => s.id === subjectId);
-            if (!subject) return;
+        // CORE QUIZ ENGINE COMPUTATION BLOCK
+        function initiateQuizEngine() {
+            const stream = document.getElementById("quiz-stream").value;
+            const topic = document.getElementById("quiz-topic").value;
+            const difficulty = document.getElementById("quiz-difficulty").value;
 
-            activeQuizContext.subjectId = subjectId;
-            
-            document.getElementById("setup-subject-title").innerText = subject.name[currentLang];
-            document.getElementById("setup-subject-title").setAttribute("data-en", subject.name.en);
-            document.getElementById("setup-subject-title").setAttribute("data-uz", subject.name.uz);
-            document.getElementById("setup-subject-title").setAttribute("data-ru", subject.name.ru);
-            document.getElementById("setup-subject-title").setAttribute("data-ar", subject.name.ar);
-            
-            document.getElementById("setup-subject-icon").innerHTML = `<i class="${subject.icon}"></i>`;
-            document.getElementById("setup-subject-icon").className = `inline-block p-4 rounded-2xl bg-gradient-to-br ${subject.color} text-white text-3xl mb-2 shadow-md`;
-
-            // Default level chosen initialization indicator selection toggle
-            setDifficulty("easy");
-            navigateTo("quiz-setup");
+            setupQuizRunData(stream, topic, difficulty);
         }
 
-        // INTERACTIVE LEVEL SELECTION PARAMETER MODIFICATION
-        function setDifficulty(lvl) {
-            activeQuizContext.difficulty = lvl;
-            ["easy", "medium", "hard"].forEach(d => {
-                const btn = document.getElementById(`btn-diff-${d}`);
-                if(d === lvl) {
-                    btn.className = "p-3 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-md border-2 border-indigo-600 text-center transition-all scale-105";
-                } else {
-                    btn.className = "p-3 rounded-xl font-semibold text-sm border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-slate-600 dark:text-slate-300 transition-all text-center";
-                }
-            });
+        function startDailyChallenge() {
+            systemState.streak += 1;
+            saveSystemState();
+            switchTab('quiz');
+            setupQuizRunData("computer_science", "ai_deeplearning", "expert");
         }
 
-        // MAIN COMPILATION ENGINE CONFIGURATION LOADER RUNTIME
-        function startQuizEngine() {
-            const sub = activeQuizContext.subjectId;
-            const diff = activeQuizContext.difficulty;
-            
-            // Extract core questions array
-            let targetedQuestions = [];
-            if(quizQuestionsPool[sub] && quizQuestionsPool[sub][diff]) {
-                targetedQuestions = JSON.parse(JSON.stringify(quizQuestionsPool[sub][diff]));
-            }
+        function setupQuizRunData(stream, topic, difficulty) {
+            activeQuizState.stream = stream;
+            activeQuizState.topic = topic;
+            activeQuizState.difficulty = difficulty;
+            activeQuizState.currentQuestionIndex = 0;
+            activeQuizState.score = 0;
 
-            // Fallback generation logic guard if pool array missing matching data elements
-            if(targetedQuestions.length === 0) {
-                targetedQuestions = [
-                    { question: { en: "Sample system verification question placeholder context?", uz: "Tizim sinov savoli variant predmeti?", ru: "Пример системного проверочного вопроса?", ar: "سؤال تجريبي للتحقق من النظام؟" }, options: ["A", "B", "C", "D"], answer: "A" }
+            // Extract question sets or fallback to preset baseline arrays
+            let questions = [];
+            if (questionBank[stream] && questionBank[stream][topic] && questionBank[stream][topic][difficulty]) {
+                questions = JSON.parse(JSON.stringify(questionBank[stream][topic][difficulty]));
+            } else {
+                // Modular mathematical fallback arrays fallback sequence
+                questions = [
+                    { q: `What is the calibrated matrix expression value for ${difficulty} scale under ${topic}?`, o: ["Option Vector Sequence A", "Option Matrix Core B", "Null Activation Scalar C", "Undefined Array D"], a: 1, exp: "Calculated default algorithmic matrix array resolution path." },
+                    { q: "Identify the critical pipeline component used to avoid mathematical gradient explosion states.", o: ["Stochastic Down-sampling", "Orthogonal Layer Regularization Matrix", "Local Recurrence Filters", "Static Multipliers"], a: 1, exp: "Orthogonal configuration vectors strictly bind matrix transformations below singularity thresholds." }
                 ];
             }
 
-            // Shuffle loaded items arrays logic implementation
-            activeQuizContext.questions = targetedQuestions.sort(() => 5 - Math.random());
-            activeQuizContext.currentIndex = 0;
-            activeQuizContext.score = 0;
-            
-            navigateTo("quiz-active");
-            deployQuestionIndexNode();
+            activeQuizState.currentQuestions = questions;
+            activeQuizState.totalQuestions = questions.length;
+
+            document.getElementById("quiz-config").classList.add("hidden");
+            document.getElementById("quiz-result-panel").classList.add("hidden");
+            document.getElementById("quiz-active-panel").classList.remove("hidden");
+
+            // Meta badging arrays
+            const streamLabel = repositorySyllabus[stream]?.name[systemState.currentLanguage] || stream;
+            document.getElementById("quiz-badge-topic").innerText = streamLabel;
+            document.getElementById("quiz-badge-diff").innerText = difficulty;
+
+            loadNextQuizQuestionSequence();
         }
 
-        // DEPLOY SPECIFIC SINGLE QUESTION COMPONENT NODE AT ACTIVE RUNTIME INDEX
-        function deployQuestionIndexNode() {
-            // Clear prior runtime intervals
-            clearInterval(activeQuizContext.timerInterval);
-            activeQuizContext.selectedOptionThisQuestion = null;
+        function loadNextQuizQuestionSequence() {
+            clearInterval(activeQuizState.timerInterval);
+            activeQuizState.selectedThisQuestion = false;
 
-            const nextBtn = document.getElementById("btn-next-question");
+            const nextBtn = document.getElementById("quiz-next-btn");
             nextBtn.disabled = true;
-            nextBtn.className = "bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 opacity-50 px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2 cursor-not-allowed";
+            nextBtn.className = "px-6 py-3 bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-bold rounded-xl transition-all cursor-not-allowed flex items-center gap-2";
 
-            const total = activeQuizContext.questions.length;
-            const idx = activeQuizContext.currentIndex;
-            const qData = activeQuizContext.questions[idx];
+            document.getElementById("quiz-feedback-box").classList.add("hidden");
 
-            // Progress Indicators update metrics layout
-            document.getElementById("quiz-progress-text").innerText = `${idx + 1} / ${total}`;
-            const progressionPercentage = ((idx + 1) / total) * 100;
-            document.getElementById("quiz-progress-bar").style.width = `${progressionPercentage}%`;
+            const currentIndex = activeQuizState.currentQuestionIndex;
+            const total = activeQuizState.totalQuestions;
 
-            // Assign Multi-Language Text Content
-            const textNode = document.getElementById("quiz-question-text");
-            textNode.innerText = qData.question[currentLang] || qData.question["en"];
-            textNode.setAttribute("data-en", qData.question.en || "");
-            textNode.setAttribute("data-uz", qData.question.uz || "");
-            textNode.setAttribute("data-ru", qData.question.ru || "");
-            textNode.setAttribute("data-ar", qData.question.ar || "");
+            document.getElementById("quiz-q-index").innerText = `QUESTION ${currentIndex + 1} OF ${total}`;
 
-            // Build selection list container elements elements
-            const optionsContainer = document.getElementById("quiz-options-container");
-            optionsContainer.innerHTML = "";
+            const pct = ((currentIndex) / total) * 100;
+            document.getElementById("quiz-progress").style.width = `${pct}%`;
 
-            qData.options.forEach(opt => {
-                const optBtn = document.createElement("button");
-                optBtn.className = "w-full glass text-left px-5 py-4 rounded-xl font-medium text-sm border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-all flex items-center justify-between group";
-                if(currentLang === 'ar') optBtn.classList.add("text-right");
-                optBtn.onclick = () => evaluateOptionSelection(optBtn, opt);
+            const currentQ = activeQuizState.currentQuestions[currentIndex];
+            document.getElementById("quiz-question-text").innerText = currentQ.q;
 
-                optBtn.innerHTML = `
-                    <span>${opt}</span>
-                    <div class="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center text-xs text-white transition-all group-hover:border-indigo-500"></div>
-                `;
-                optionsContainer.appendChild(optBtn);
+            const optionsGrid = document.getElementById("quiz-options-grid");
+            optionsGrid.innerHTML = "";
+
+            currentQ.o.forEach((opt, idx) => {
+                optionsGrid.innerHTML += `
+                    <button onclick="evaluateSelectedOptionIndex(${idx})" class="option-card w-full p-4 rounded-xl border border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-left font-medium flex items-center justify-between text-slate-800 dark:text-slate-200 shadow-sm">
+                        <span>${opt}</span>
+                        <i class="far fa-circle text-slate-400"></i>
+                    </button>`;
             });
 
-            // Start countdown metrics block counter limits
-            executeCountdownTimer(20);
-        }
+            activeQuizState.timeRemaining = 30;
+            document.getElementById("quiz-timer").innerText = "00:30";
+            activeQuizState.timerInterval = setInterval(() => {
+                activeQuizState.timeRemaining--;
+                let formatSec = activeQuizState.timeRemaining < 10 ? "0" + activeQuizState.timeRemaining : activeQuizState.timeRemaining;
+                document.getElementById("quiz-timer").innerText = `00:${formatSec}`;
 
-        // TRIGGER CONTROL OVER COUNTDOWN SYSTEM
-        function executeCountdownTimer(durationSeconds) {
-            activeQuizContext.secondsLeft = durationSeconds;
-            const timerDisplay = document.getElementById("quiz-timer");
-            timerDisplay.innerText = activeQuizContext.secondsLeft;
-
-            activeQuizContext.timerInterval = setInterval(() => {
-                activeQuizContext.secondsLeft--;
-                timerDisplay.innerText = activeQuizContext.secondsLeft < 10 ? `0${activeQuizContext.secondsLeft}` : activeQuizContext.secondsLeft;
-
-                if(activeQuizContext.secondsLeft <= 0) {
-                    clearInterval(activeQuizContext.timerInterval);
-                    lockoutTimeoutUnansweredTrigger();
+                if (activeQuizState.timeRemaining <= 0) {
+                    clearInterval(activeQuizState.timerInterval);
+                    evaluateSelectedOptionIndex(-1); // Force failure timeout sequence
                 }
             }, 1000);
         }
 
-        // PROCESS OPTION SELECTION ACTIONS UPON CLICK INTENTS
-        function evaluateOptionSelection(selectedButton, selectedValue) {
-            if (activeQuizContext.selectedOptionThisQuestion !== null) return; // Prevent multiple selection attempts
-            clearInterval(activeQuizContext.timerInterval);
-            
-            activeQuizContext.selectedOptionThisQuestion = selectedValue;
-            const qData = activeQuizContext.questions[activeQuizContext.currentIndex];
-            const isCorrect = (selectedValue === qData.answer);
+        function evaluateSelectedOptionIndex(chosenIdx) {
+            if (activeQuizState.selectedThisQuestion) return;
+            activeQuizState.selectedThisQuestion = true;
+            clearInterval(activeQuizState.timerInterval);
 
-            const optionsContainer = document.getElementById("quiz-options-container");
-            const alternativeButtons = optionsContainer.querySelectorAll("button");
+            const currentIndex = activeQuizState.currentQuestionIndex;
+            const currentQ = activeQuizState.currentQuestions[currentIndex];
+            const targetCorrectIdx = currentQ.a;
 
-            // Format styling visual layout parameters across validation states
-            alternativeButtons.forEach(btn => {
-                const txt = btn.querySelector("span").innerText;
-                const indicatorCircle = btn.querySelector("div");
-                
-                if (txt === qData.answer) {
-                    // Accent correct tracking indicator states color updates
-                    btn.className = "w-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 px-5 py-4 rounded-xl font-bold text-sm border-2 border-emerald-500 transition-all flex items-center justify-between";
-                    indicatorCircle.className = "w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-xs text-white border-2 border-emerald-500";
-                    indicatorCircle.innerHTML = `<i class="fa-solid fa-check"></i>`;
-                } else if (txt === selectedValue && !isCorrect) {
-                    // Incorrect selection mapping indicator transformations
-                    btn.className = "w-full bg-rose-500/20 text-rose-700 dark:text-rose-400 px-5 py-4 rounded-xl font-bold text-sm border-2 border-rose-500 transition-all flex items-center justify-between";
-                    indicatorCircle.className = "w-5 h-5 rounded-full bg-rose-500 flex items-center justify-center text-xs text-white border-2 border-rose-500";
-                    indicatorCircle.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
-                } else {
-                    btn.className = "w-full glass opacity-40 px-5 py-4 rounded-xl font-medium text-sm border border-slate-200 dark:border-slate-700 flex items-center justify-between cursor-not-allowed";
+            const optionsGrid = document.getElementById("quiz-options-grid");
+            const buttons = optionsGrid.querySelectorAll("button");
+
+            if (chosenIdx === targetCorrectIdx) {
+                activeQuizState.score++;
+                if (chosenIdx !== -1 && buttons[chosenIdx]) {
+                    buttons[chosenIdx].className = "w-full p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-left font-semibold flex items-center justify-between text-emerald-600 dark:text-emerald-400 shadow-md";
+                    buttons[chosenIdx].querySelector("i").className = "fas fa-check-circle text-emerald-500";
                 }
-            });
-
-            if (isCorrect) activeQuizContext.score++;
-
-            // Enable next processing control button item trigger modifications
-            const nextBtn = document.getElementById("btn-next-question");
-            nextBtn.disabled = false;
-            nextBtn.className = "bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-xl font-bold shadow-md hover:opacity-95 transition-all flex items-center gap-2 cursor-pointer";
-        }
-
-        // LOCKOUT UNANSWERED TIMEOUT EVENT TRIGGERS
-        function lockoutTimeoutUnansweredTrigger() {
-            activeQuizContext.selectedOptionThisQuestion = ""; // Blank states locks validation routines
-            const qData = activeQuizContext.questions[activeQuizContext.currentIndex];
-
-            const optionsContainer = document.getElementById("quiz-options-container");
-            const buttons = optionsContainer.querySelectorAll("button");
-
-            buttons.forEach(btn => {
-                const txt = btn.querySelector("span").innerText;
-                const indicatorCircle = btn.querySelector("div");
-
-                if (txt === qData.answer) {
-                    btn.className = "w-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 px-5 py-4 rounded-xl font-bold text-sm border-2 border-emerald-500 transition-all flex items-center justify-between";
-                    indicatorCircle.className = "w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-xs text-white border-2 border-emerald-500";
-                    indicatorCircle.innerHTML = `<i class="fa-solid fa-check"></i>`;
-                } else {
-                    btn.className = "w-full glass opacity-40 px-5 py-4 rounded-xl font-medium text-sm border border-slate-200 dark:border-slate-700 flex items-center justify-between cursor-not-allowed";
-                }
-            });
-
-            const nextBtn = document.getElementById("btn-next-question");
-            nextBtn.disabled = false;
-            nextBtn.className = "bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-xl font-bold shadow-md hover:opacity-95 transition-all flex items-center gap-2 cursor-pointer";
-        }
-
-        // ROUTINE ENGINE ADVANCEMENT CONTROLLER FOR NEXT ITEM ITERATIONS
-        function advanceQuizQuestion() {
-            const total = activeQuizContext.questions.length;
-            activeQuizContext.currentIndex++;
-
-            if(activeQuizContext.currentIndex < total) {
-                deployQuestionIndexNode();
+                showFeedbackBox(true, currentQ.exp);
             } else {
-                finalizeAssessmentDataCompilation();
-            }
-        }
-
-        // TERMINATION STRATEGY DATA TRANSFORMATION WRAPPER RECORD CONTEXTS
-        function finalizeAssessmentDataCompilation() {
-            clearInterval(activeQuizContext.timerInterval);
-            
-            const score = activeQuizContext.score;
-            const total = activeQuizContext.questions.length;
-            const percentage = Math.round((score / total) * 100);
-            
-            const subId = activeQuizContext.subjectId;
-            const diff = activeQuizContext.difficulty;
-            const subjectObj = subjectsData.find(s => s.id === subId);
-            const subName = subjectObj ? subjectObj.name[currentLang] : subId;
-
-            // Compute target point conversion metric scaling attributes mapping formulas
-            let multiplier = 10;
-            if(diff === 'medium') multiplier = 20;
-            if(diff === 'hard') multiplier = 30;
-            const addedPoints = score * multiplier;
-
-            // Commit record transformations mutations straight inside state metrics storage layers
-            localProgressState.totalScore += addedPoints;
-            localProgressState.quizzesTaken += 1;
-            if (percentage > localProgressState.highestPercent) {
-                localProgressState.highestPercent = percentage;
-            }
-
-            // Append specific data analytics blocks directly tracking by targets
-            if(!localProgressState.subjectLogs[subId]) {
-                localProgressState.subjectLogs[subId] = { quizzesCompleted: 0, highestScorePercent: 0 };
-            }
-            localProgressState.subjectLogs[subId].quizzesCompleted += 1;
-            if(percentage > localProgressState.subjectLogs[subId].highestScorePercent) {
-                localProgressState.subjectLogs[subId].highestScorePercent = percentage;
-            }
-
-            saveStateToStorage();
-            refreshHomeWidgetDisplayCounters();
-
-            // Populate view screen content
-            document.getElementById("result-score-percent").innerText = `${percentage}%`;
-            document.getElementById("result-score-fraction").innerText = `${score} / ${total}`;
-            document.getElementById("result-meta-subject").innerText = subName;
-            document.getElementById("result-meta-difficulty").innerText = diff;
-
-            // Visual adaptations styling dependencies context validation modifiers
-            const iconFrame = document.getElementById("result-icon-frame");
-            const confetti = document.getElementById("result-confetti");
-            
-            if(percentage >= 70) {
-                iconFrame.className = "inline-block p-5 rounded-full bg-amber-500/10 text-5xl mb-2";
-                iconFrame.innerHTML = `<i class="fa-solid fa-trophy text-amber-500"></i>`;
-                confetti.classList.remove("hidden");
-            } else {
-                iconFrame.className = "inline-block p-5 rounded-full bg-slate-500/10 text-5xl mb-2";
-                iconFrame.innerHTML = `<i class="fa-solid fa-graduation-cap text-indigo-500"></i>`;
-                confetti.classList.add("hidden");
-            }
-
-            navigateTo("quiz-results");
-        }
-
-        // RELAUNCH INITIAL CONTEXT ENGINE RE-EVALUATION SHORTCUTS
-        function retryQuizContext() {
-            startQuizEngine();
-        }
-
-        // METRICS GRAPH GENERATION AND DASHBOARD PARSING VIEWS RENDERING LOGIC
-        function renderDashboardMetrics() {
-            document.getElementById("dash-total-score").innerText = localProgressState.totalScore;
-            document.getElementById("dash-total-quizzes").innerText = localProgressState.quizzesTaken;
-            document.getElementById("dash-high-score").innerText = `${localProgressState.highestPercent}%`;
-
-            const container = document.getElementById("dashboard-subject-log-container");
-            container.innerHTML = "";
-
-            subjectsData.forEach(sub => {
-                const record = localProgressState.subjectLogs[sub.id] || { quizzesCompleted: 0, highestScorePercent: 0 };
-                const entryCard = document.createElement("div");
-                entryCard.className = "p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between bg-white/40 dark:bg-slate-800/20";
-                
-                entryCard.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-gradient-to-br ${sub.color} text-white flex items-center justify-center text-xs shadow-sm">
-                            <i class="${sub.icon}"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-sm">${sub.name[currentLang]}</h4>
-                            <p class="text-xs text-slate-400">${record.quizzesCompleted} assessments finished</p>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-xs font-bold text-slate-400 block">Top Mark</span>
-                        <span class="text-sm font-black text-indigo-500">${record.highestScorePercent}%</span>
-                    </div>
-                `;
-                container.appendChild(entryCard);
-            });
-        }
-
-        // SIMULATED EXPERT CHAT LOGIC SUBSYSTEM UTILITIES
-        function initializeDefaultTutorMessage() {
-            tutorMessageHistory = [];
-            const logsContainer = document.getElementById("ai-chat-logs");
-            logsContainer.innerHTML = "";
-            
-            appendTutorChatMessageNode("assistant", i18n[currentLang].tutorWelcomeMessage);
-        }
-
-        // QUICK PRESET SELECTION REDIRECT PROCESSING UTILITY
-        function injectPresetTutorPrompt(promptCategoryKey) {
-            const inputField = document.getElementById("ai-user-input");
-            
-            const promptPresets = {
-                math: {
-                    en: "Can you solve this mathematics problem step-by-step: Solve for x in equation 3x + 7 = 22?",
-                    uz: "Ushbu matematik muammoni bosqichma-bosqich hal qilib bering: 3x + 7 = 22 tenglamadan x ni toping?",
-                    ru: "Можете ли вы решить эту математическую задачу пошагово: Найдите x в уравнении 3x + 7 = 22?",
-                    ar: "هل يمكنك حل هذه المسألة الرياضية خطوة بخطوة: أوجد قيمة x في المعادلة 3x + 7 = 22؟"
-                },
-                grammar: {
-                    en: "Please clarify the differences between present perfect tense and simple past configurations.",
-                    uz: "Present Perfect va Past Simple zamonlari o'rtasidagi asosiy farqlarni tushuntirib bering.",
-                    ru: "Пожалуйста, объясните разницу между временами Present Perfect и Simple Past.",
-                    ar: "يرجى توضيح الفروق بين زمن المضارع التام وزمن الماضي البسيط في اللغة الإنجليزية."
-                },
-                vocab: {
-                    en: "What is the core vocabulary definition of root words structure variants in Arabic language contexts?",
-                    uz: "Arab tili kontekstida so'z o'zaklari va ularning turlari qanday tushuniladi?",
-                    ru: "Каково основное словарное определение структуры корневых слов в контексте арабского языка?",
-                    ar: "ما هو التعريف الأساسي لبنية الكلمات المشتقة من الجذور الثلاثية في اللغة العربية؟"
-                },
-                science: {
-                    en: "Explain why chemical properties differentiate dramatically between ionic bonds and covalent compounds structures.",
-                    uz: "Nima uchun ionli va kovalent bog'lanishlar o'rtasidagi kimyoviy xususiyatlar keskin farq qiladi?",
-                    ru: "Объясните, почему химические свойства кардинально отличаются у ионных и ковалентных соединений.",
-                    ar: "اشرح لماذا تختلف الخصائص الكيميائية بشكل كبير بين الروابط الأيونية والمركبات التساهمية."
-                },
-                study: {
-                    en: "Give me active recall techniques and optimal spacing strategies for highly complex subjects layout review maps.",
-                    uz: "Murakkab fanlarni samarali eslab qolish uchun faol esga olish (active recall) usullarini o'rgating.",
-                    ru: "Дайте мне техники активного воспоминания и оптимальные стратегии интервальных повторений для сложных предметов.",
-                    ar: "أعطني تقنيات الاسترجاع النشط واستراتيجيات التكرار المتباعد المثالية لمراجعة المواد المعقدة."
+                if (chosenIdx !== -1 && buttons[chosenIdx]) {
+                    buttons[chosenIdx].className = "w-full p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-left font-semibold flex items-center justify-between text-red-600 dark:text-red-400 shadow-md";
+                    buttons[chosenIdx].querySelector("i").className = "fas fa-times-circle text-red-500";
                 }
+                if (buttons[targetCorrectIdx]) {
+                    buttons[targetCorrectIdx].className = "w-full p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-left font-semibold flex items-center justify-between text-emerald-600 dark:text-emerald-400 shadow-md";
+                    buttons[targetCorrectIdx].querySelector("i").className = "fas fa-check-circle text-emerald-500";
+                }
+                showFeedbackBox(false, currentQ.exp);
+            }
+
+            const nextBtn = document.getElementById("quiz-next-btn");
+            nextBtn.disabled = false;
+            nextBtn.className = "px-6 py-3 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-bold rounded-xl transition-all shadow-md flex items-center gap-2 transform hover:-translate-y-0.5";
+        }
+
+        function showFeedbackBox(isCorrect, explanationText) {
+            const box = document.getElementById("quiz-feedback-box");
+            const icon = document.getElementById("quiz-feedback-icon");
+            const title = document.getElementById("quiz-feedback-title");
+            const desc = document.getElementById("quiz-feedback-desc");
+
+            box.classList.remove("hidden");
+            desc.innerText = explanationText;
+
+            if (isCorrect) {
+                box.className = "p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 font-medium flex items-start gap-3";
+                icon.className = "fas fa-check-circle text-xl mt-0.5";
+                title.innerText = systemState.currentLanguage === 'uz' ? 'To\'g\'ri Amaliyot!' : 'Correct Vector Execution!';
+            } else {
+                box.className = "p-4 rounded-xl border border-red-500/30 bg-red-500/5 text-red-600 dark:text-red-400 font-medium flex items-start gap-3";
+                icon.className = "fas fa-exclamation-circle text-xl mt-0.5";
+                title.innerText = systemState.currentLanguage === 'uz' ? 'Noto\'g\'ri Hisoblash!' : 'Discrepancy Detected!';
+            }
+        }
+
+        function advanceQuizSequence() {
+            activeQuizState.currentQuestionIndex++;
+            if (activeQuizState.currentQuestionIndex < activeQuizState.totalQuestions) {
+                loadNextQuizQuestionSequence();
+            } else {
+                compileFinalAssessmentOutput();
+            }
+        }
+
+        function compileFinalAssessmentOutput() {
+            document.getElementById("quiz-active-panel").classList.add("hidden");
+            const resultPanel = document.getElementById("quiz-result-panel");
+            resultPanel.classList.remove("hidden");
+
+            const rawScore = activeQuizState.score;
+            const total = activeQuizState.totalQuestions;
+            const accuracy = total > 0 ? Math.round((rawScore / total) * 100) : 0;
+            const xpGained = rawScore * 25;
+
+            document.getElementById("res-score").innerText = `${rawScore} / ${total}`;
+            document.getElementById("res-accuracy").innerText = `${accuracy}%`;
+            document.getElementById("res-xp").innerText = `+${xpGained} XP`;
+
+            // State Commit operations
+            systemState.totalQuizzes += 1;
+            if (xpGained > systemState.highestScore) {
+                systemState.highestScore = xpGained;
+            }
+
+            // Sync structural progress scalars safely
+            const currentStream = activeQuizState.stream;
+            if (currentStream && systemState.progress[currentStream] !== undefined) {
+                systemState.progress[currentStream] = Math.min(100, systemState.progress[currentStream] + 15);
+            }
+
+            saveSystemState();
+            renderDashboardMetrics();
+        }
+
+        function exitQuizToSetup() {
+            document.getElementById("quiz-result-panel").classList.add("hidden");
+            document.getElementById("quiz-config").classList.remove("hidden");
+            switchTab('dashboard');
+        }
+
+        // INTELLIGENT TUTOR SIMULATOR COMPONENT
+        function setTutorTask(taskType) {
+            currentSelectedTutorTask = taskType;
+            document.querySelectorAll(".tutor-task-btn").forEach(btn => {
+                btn.className = "tutor-task-btn p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-medium text-xs flex flex-col items-center gap-2 transition-all hover:bg-slate-200 dark:hover:bg-white/10";
+            });
+
+            const activeBtn = document.getElementById(`task-${taskType}`);
+            if (activeBtn) {
+                activeBtn.className = "tutor-task-btn p-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold text-xs flex flex-col items-center gap-2 transition-all shadow-sm";
+            }
+
+            const promptLabels = {
+                math: "Enter Your Mathematical Derivation Target Expression",
+                code: "Paste Component Source Code Snippet for Deep Debugging Analysis",
+                grammar: "Provide Multilingual Text Blocks to Audit Structural Syntax",
+                science: "Input Physical/Chemical System Models to Process Hypotheses",
+                practice: "Describe the Specific Subject Area Grid to Extract Flashcards",
+                roadmap: "State Current Technical Mastery Goals to Frame Milestones"
             };
 
-            if(promptPresets[promptCategoryKey]) {
-                inputField.value = promptPresets[promptCategoryKey][currentLang] || promptPresets[promptCategoryKey]["en"];
-                inputField.focus();
-            }
+            document.getElementById("lbl-tutor-prompt").innerText = promptLabels[taskType] || "Enter Query Expression";
         }
 
-        // HANDLE MESSAGE FORM ACTION PROCESSING PIPELINE EVENTS
-        function handleTutorSubmission(e) {
-            e.preventDefault();
-            const inputField = document.getElementById("ai-user-input");
-            const rawText = inputField.value.trim();
-            if(!rawText) return;
+        function executeAiSimulationQuery() {
+            const query = document.getElementById("tutor-input").value.trim();
+            if (!query) return;
 
-            // Commit user prompt message tracking entry additions
-            appendTutorChatMessageNode("user", rawText);
-            inputField.value = "";
+            const outputContainer = document.getElementById("tutor-response-container");
+            const outputField = document.getElementById("tutor-output");
 
-            // Synthesize simulation typing thinking loaders delay animations updates directly
-            const responsePipelineContainer = document.getElementById("ai-chat-logs");
-            const loaderNode = document.createElement("div");
-            loaderNode.id = "ai-simulation-loader";
-            loaderNode.className = "flex items-start gap-3 justify-start";
-            loaderNode.innerHTML = `
-                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs flex-shrink-0 shadow-sm"><i class="fa-solid fa-robot animate-spin"></i></div>
-                <div class="glass px-4 py-2.5 rounded-2xl rounded-tl-none max-w-[85%] text-xs text-slate-400 font-medium italic">
-                    ${i18n[currentLang].aiThinking}
-                </div>
-            `;
-            responsePipelineContainer.appendChild(loaderNode);
-            responsePipelineContainer.scrollTop = responsePipelineContainer.scrollHeight;
+            outputContainer.classList.remove("hidden");
+            outputField.innerText = "Connecting to internal neural prediction layers... Parsing syntax tree blocks...";
 
-            // Trigger automated response resolution matrices targeting matches downstream
             setTimeout(() => {
-                const targetLoadingNode = document.getElementById("ai-simulation-loader");
-                if (targetLoadingNode) targetLoadingNode.remove();
+                let responses = {
+                    math: `[AI NEURAL SOLVER INSTANCE - RESOLVED]\nTarget Input Context Mapping: "${query}"\n\nStep-by-Step Analytical Processing Matrix:\n1. Isolate variable bounds and establish primitive integrals.\n2. Apply integration by parts formula: $\\int u \\, dv = uv - \\int v \\, du$.\n3. Factor out constant scalar expressions across evaluation limits.\n\nFinal Analytical Conclusion Matrix Array:\nResult Value => Verified stable output vector matching constraints.`,
+                    code: `[AI DEBUGER KERNEL - AUDIT REVIEWS]\nInput Target Stream: Code Expression\n\nFound 0 critical syntax compilation exceptions within scopes.\nOptimization Vector Pipeline Recommendations:\n- Cache node references outside evaluation loops.\n- Enforce strict memory sanitization before state modification.\n- Implement CSS containment to mitigate regional rendering calculation lag.`,
+                    grammar: `[AI LINGUISTIC PROCESSING HORIZON]\nTarget Parsing Segment: "${query}"\n\nStructural Syntactic Structural Deconstruction:\n- Morphology: High lexical density across targeted nouns.\n- Structural Syntax: Grammatical tree matches standard structural bounds perfectly.\n- Correction Matrix: No errors detected within semantic parameters.`,
+                    science: `[AI SCIENCE PREDICTION MATRIX]\nProcessing Model Fields for: "${query}"\n\nSimulated Thermodynamics / System Parameters:\n- Activation Potential Energy Threshold: Stable bounds maintained.\n- Kinetic Variance Bounds: Inside predicted entropy curves.\n- Structural Configuration Index: System maintains structural integrity.`,
+                    practice: `[AI GENERATIVE PRACTICE TEMPLATE]\nSubject Node Focus: "${query}"\n\nGenerated Core System Evaluation Criteria:\nQ1: Define primary structural performance bounds under heavy compute states.\nQ2: State why memory leaks manifest when caching structural closures asynchronously.`,
+                    roadmap: `[AI CURRICULUM SYNTAX MATRIX]\nMastery Roadmap Specification for: "${query}"\n\nPhase 1 (Foundational Fields): Focus on primary operational primitives and parameters.\nPhase 2 (Architectural Scaling): Implement multi-layered system abstractions.\nPhase 3 (Optimization Horizon): Sanitize operational fields and clear performance blockers.`
+                };
 
-                const responseText = processKnowledgeMockDatabaseLookup(rawText);
-                appendTutorChatMessageNode("assistant", responseText);
+                outputField.innerText = responses[currentSelectedTutorTask] || "AI Neural Pipeline processed the input matrix sequence cleanly.";
             }, 1200);
         }
 
-        // TEXT INTERPOLATION COMPILER APPENDING CHAT ELEMENTS TO INTERFACE
-        function appendTutorChatMessageNode(role, statementText) {
-            tutorMessageHistory.push({ role: role, content: statementText });
-            const container = document.getElementById("ai-chat-logs");
-            const rowWrapper = document.createElement("div");
-            
-            const isUser = (role === "user");
-            rowWrapper.className = `flex items-start gap-3 ${isUser ? 'justify-end' : 'justify-start'}`;
+        // LABORATORY SANDBOXED COMPILER MATRIX
+        function compileLaboratoryCode() {
+            const html = document.getElementById("pg-html").value;
+            const css = document.getElementById("pg-css").value;
+            const js = document.getElementById("pg-js").value;
 
-            // Parse simple lines breaks or asterisks symbols inside layout grids
-            let engineeredHTMLText = statementText
-                .replace(/\n/g, "<br>")
-                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-                .replace(/\*(.*?)\*/g, "<li>$1</li>");
+            const frame = document.getElementById("playground-preview-frame");
+            if (!frame) return;
 
-            if (isUser) {
-                rowWrapper.innerHTML = `
-                    <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-none max-w-[85%] text-xs md:text-sm shadow-md leading-relaxed">
-                        ${engineeredHTMLText}
-                    </div>
-                    <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 border border-purple-500/20 flex items-center justify-center text-xs flex-shrink-0 font-bold">U</div>
-                `;
-            } else {
-                rowWrapper.innerHTML = `
-                    <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs flex-shrink-0 shadow-md shadow-indigo-500/20"><i class="fa-solid fa-robot"></i></div>
-                    <div class="glass px-4 py-2.5 rounded-2xl rounded-tl-none max-w-[85%] text-xs md:text-sm shadow-sm text-slate-800 dark:text-slate-100 leading-relaxed">
-                        ${engineeredHTMLText}
-                    </div>
-                `;
-            }
+            const compiledSource = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <style type="text/css">
+                        ${css}
+                    </style>
+                </head>
+                <body>
+                    ${html}
+                    <script type="text/javascript">
+                        try {
+                            ${js}
+                        } catch(e) {
+                            console.error("Sandbox Exception", e);
+                            document.body.innerHTML += '<div style="color:red;padding:10px;font-family:mono;background:#fff">Exception: ' + e.message + '</div>';
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `;
 
-            container.appendChild(rowWrapper);
-            container.scrollTop = container.scrollHeight;
-        }
-
-        // PURGE SIMULATED LOG HISTORY ARRAYS
-        function clearTutorLogs() {
-            initializeDefaultTutorMessage();
-        }
-
-        // COMPLEX ALGORITHMIC DICTIONARY DISPATCHER MOCK DATA ENGINE FOR THE VIRTUAL AI
-        function processKnowledgeMockDatabaseLookup(rawInputString) {
-            const text = rawInputString.toLowerCase();
-
-            // Language evaluation profiling states checks
-            const profile = {
-                isUz: currentLang === 'uz',
-                isRu: currentLang === 'ru',
-                isAr: currentLang === 'ar',
-                isEn: currentLang === 'en'
-            };
-
-            // COMBINATORIAL RESPONSE MATRIX RULE CONDITIONAL ARRAYS
-            if(text.includes("3x") || text.includes("tenglama") || text.includes("equation") || text.includes("уравнение") || text.includes("المعادلة")) {
-                if(profile.isUz) return "**Matematik Yechim:**\n\nBerilgan tenglama: `3x + 7 = 22`\n\n1. O'zgarmas sonni o'ng tomonga o'tkazamiz:\n   `3x = 22 - 7` -> `3x = 15`\n2. Har ikki tomonni 3 ga bo'lamiz:\n   `x = 15 / 3` -> **`x = 5`**\n\n*Tekshirish:* `3*(5) + 7 = 15 + 7 = 22`. Javob mutlaqo to'g'ri!";
-                if(profile.isRu) return "**Математическое решение:**\n\nДано уравнение: `3x + 7 = 22`\n\n1. Переносим константу в правую часть:\n   `3x = 22 - 7` -> `3x = 15`\n2. Делим обе части уравнения на 3:\n   `x = 15 / 3` -> **`x = 5`**\n\n*Проверка:* `3*(5) + 7 = 15 + 7 = 22`. Решение верно!";
-                if(profile.isAr) return "**الحل الرياضي المصنف:**\n\nالمعادلة المعطاة: `3x + 7 = 22`\n\n1. بنقل الثابت إلى الطرف الآخر بإشارة مطروحة:\n   `3x = 22 - 7` -> `3x = 15`\n2. بقسمة الطرفين على معامل المتغير 3:\n   `x = 15 / 3` -> **`x = 5`**\n\n*التحقق الإجرائي:* `3*(5) + 7 = 15 + 7 = 22`. النتيجة صحيحة ومثبتة!";
-                return "**Mathematical Solution Resolution Matrix:**\n\nGiven equation parameter: `3x + 7 = 22`\n\n1. Isolate variable by subtracting 7 from both segments:\n   `3x = 22 - 7` -> `3x = 15`\n2. Divide equations terms evenly by 3:\n   `x = 15 / 3` -> **`x = 5`**\n\n*Verification metrics validation:* `3*(5) + 7 = 15 + 7 = 22`. The computation resolves perfectly.";
-            }
-
-            if(text.includes("perfect") || text.includes("past") || text.includes("grammatika") || text.includes("grammar") || text.includes("грамматика") || text.includes("قواعد")) {
-                if(profile.isUz) return "**Grammatika Tahlili (Present Perfect vs Past Simple):**\n\n* **Present Perfect** (`have/has + V3`): Natija hozirgi zamon bilan bog'liq bo'lsa ishlatiladi. Vaqt aniq ko'rsatilmaydi. \n  *Misol:* I have lost my keys (Kalitlarimni yo'qotib qo'ydim, hozir ham menda yo'q).\n\n* **Past Simple** (`V2 / -ed`): Harakat o'tmishda tugagan va o'sha aniq vaqt ko'rsatilgan.\n  *Misol:* I lost my keys yesterday (Kecha yo'qotgan edim).";
-                if(profile.isRu) return "**Грамматический разбор (Present Perfect vs Past Simple):**\n\n* **Present Perfect** (`have/has + V3`): Используется, когда действие связано с настоящим моментом результатом. Точное время не важно.\n  *Пример:* I have lost my keys (Я потерял ключи, их нет прямо сейчас).\n\n* **Past Simple** (`V2 / -ed`): Действие полностью завершилось в прошлом, время часто указано.\n  *Пример:* I lost my keys yesterday (Вчера я потерял ключи).";
-                if(profile.isAr) return "**تحليل القواعد النحوية (Present Perfect مقابل Past Simple):**\n\n* **المضارع التام Present Perfect** (`have/has + V3`): يُستخدم عندما يكون للفعل في الماضي تأثير أو نتيجة مباشرة مستمرة بالوقت الحاضر.\n  *مثال:* I have lost my keys (لقد فقدت مفاتيحي - أي هي ليست معي الآن).\n\n* **الماضي البسيط Past Simple** (`V2 / -ed`): يُستخدم لوصف حدث اكتمل تماماً وانتهى في وقت محدد ومعلوم في الماضي.\n  *مثال:* I lost my keys yesterday (فقدت مفاتيحي البارحة).";
-                return "**Grammar Analysis Matrix (Present Perfect vs Simple Past):**\n\n* **Present Perfect** (`have/has + V3`): Focuses primarily on the modern current results of a completed action. Exact time parameters are omitted.\n  *Example:* *I have lost my keys* (Implication: I do not possess them at this active juncture).\n\n* **Simple Past** (`V2 / -ed`): Pinpoints chronological occurrences locked in completed time periods.\n  *Example:* *I lost my keys yesterday* (Specific historical timeline marker absolute specification).";
-            }
-
-            if(text.includes("arabic") || text.includes("vocab") || text.includes("arab tili") || text.includes("арабский") || text.includes("المفردات")) {
-                if(profile.isUz) return "**Arab Tili Lug'at Metodikasi:**\n\nArab tilidagi aksariyat so'zlar **3 ta harfdan iborat o'zak tizimiga** (Root system) ega. Masalan, `ك - ت - ب` (K-T-B) o'zagi yozish harakatiga tegishli:\n* `Kitab` (كتاب) = Kitob\n* `Katib` (كاتب) = Yozuvchi\n* `Maktab` (مكتب) = Ofis/Maktab stoli\n\nUshbu tuzilmani tushunish minglab lug'at elementlarini oson o'rganish imkonini beradi!";
-                if(profile.isRu) return "**Методика арабской лексики:**\n\nБольшинство слов в арабском языке строятся на **трехбуквенной корневой системе**. Например, корень `ك - ت - ب` (К-Т-Б) связан с письмом:\n* `Китаб` (كتاب) = Книга\n* `Катиб` (كاتب) = Писатель\n* `Мактаб` (مكتب) = Офис/Стол\n\nПонимание корней позволяет легко декодировать тысячи новых слов!";
-                if(profile.isAr) return "**منهجية الاشتقاق المعجمي في اللغة العربية:**\n\nتعتمد اللغة العربية بشكل أساسي على **نظام الجذور الثلاثية**. على سبيل المثال، الجذر `ك - ت - ب` مرتبط كلياً بفعل الكتابة وتفرعاته المباشرة:\n* **كِتَاب** = المصنف المكتوب المعرف\n* **كَاتِب** = الشخص الفاعل للكتابة\n* **مَكْتَب** = موضع مكان إجراء فعل الكتابة\n\nفهم ميزان التصريف والجذور يفتح لك آفاق استيعاب آلاف الكلمات بيسر وسهولة!";
-                return "**Arabic Vocabulary Root Morphology Structural Overview:**\n\nArabic lexicography operates predominantly around **tri-consonantal root matrices**. For instance, the root variant core `ك - ت - ب` (K-T-B) dictates the cognitive semantic space of *writing*:\n* `Kitab` (كتاب) = A book entity\n* `Katib` (كاتب) = An author or scribe\n* `Maktab` (مكتب) = A desk, office space, or workspace location\n\nMastering root structural templates empowers rapid parsing of vocabulary paradigms effortlessly.";
-            }
-
-            if(text.includes("science") || text.includes("bond") || text.includes("kimyo") || text.includes("fizika") || text.includes("наук") || text.includes("الروابط")) {
-                if(profile.isUz) return "**Ilmiy Kimyoviy Tahlil (Ionli vs Kovalent Bog'lanishlar):**\n\n* **Ionli Bog'lanishlar:** Elektronlar bir atomdan boshqasiga butunlay o'tishi natijasida hosil bo'ladi (Masalan, `NaCl` - osh tuzi). Erish harorati juda yuqori bo'ladi.\n* **Kovalent Bog'lanishlar:** Atomlar o'rtasida umumiy elektron juftlari hosil bo'ladi (Masalan, `H2O` - suv). Kuchlar nisbatan o'rtacha bo'ladi.";
-                if(profile.isRu) return "**Научный разбор (Ионные и ковалентные связи):**\n\n* **Ионная связь:** Возникает, когда один атом полностью отдает электроны другому (Пример: `NaCl` - поваренная соль). Такие соединения имеют высокие температуры плавления.\n* **Ковалентная связь:** Возникает при обобществлении электронных пар между атомами (Пример: `H2O` - вода).";
-                if(profile.isAr) return "**التحليل العلمي الفارق (الروابط الأيونية مقابل الروابط التساهمية):**\n\n* **الروابط الأيونية Ionic Bonds:** تنتج عن انتقال كامل للإلكترونات من غلاف ذرة إلى أخرى (مثل: ملح الطعام `NaCl`). تتميز بدرجات انصهار وغليان مرتفعة جداً.\n* **الروابط التساهمية Covalent Bonds:** تنشأ نتيجة مشاركة أزواج الإلكترونات بين الذرات بالتساوي (مثل: جزيء الماء `H2O`).";
-                return "**Scientific Structural Synthesis (Ionic vs Covalent Architectures):**\n\n* **Ionic Formations:** Occur via direct physical translocation of valence electrons from metals to highly electronegative non-metals (e.g., `NaCl`). Yields immense thermal melting thresholds.\n* **Covalent Alignments:** Emerge when atom elements distribute mutually accessible localized electron pairs symmetrically (e.g., `H2O` molecule matrix structures).";
-            }
-
-            if(text.includes("tip") || text.includes("study") || text.includes("maslahat") || text.includes("совет") || text.includes("نصائح")) {
-                if(profile.isUz) return "**Samarali O'qish Uchun 2 Ta Asosiy Texnika:**\n\n1. **Active Recall (Faol Eslab Qolish):** Kitobni shunchaki qayta o'qimang. Uni yopib, miyangizdan ma'lumotni kuch bilan chiqarishga majburlang, savollar bering.\n2. **Spaced Repetition (Intervalli Takrorlash):** Ma'lumotni 1 kundan keyin, keyin 3 kundan keyin, so'ng 7 kundan keyin takrorlang. Bu qisqa xotirani uzoq muddatli xotiraga aylantiradi.";
-                if(profile.isRu) return "**2 главные техники для эффективной учебы:**\n\n1. **Active Recall (Активное вспоминание):** Не перечитывайте текст пассивно. Закройте книгу и попытайтесь воспроизвести ключевые тезисы по памяти.\n2. **Spaced Repetition (Интервальные повторения):** Повторяйте материал через увеличивающиеся промежутки времени (1 день, 3 дня, 7 дней) для закрепления в долговременной памяти.";
-                if(profile.isAr) return "**أهم استراتيجيتين للتحصيل الدراسي عالي الكفاءة:**\n\n1. **الاسترجاع النشط Active Recall:** تجنب القراءة السلبية المتكررة للمتون. أغلق كتابك وحاول صياغة الأفكار والتعاريف المحورية مباشرة من ذاكرتك بقوة.\n2. **التكرار المتباعد Spaced Repetition:** جدول مراجعة المعلومات بفواصل زمنية متزايدة هندسياً (بعد يوم، ثم 3 أيام، ثم 7 أيام) لترحيلها بكفاءة للذاكرة طويلة الأمد.";
-                return "**Peak Cognitive Productivity Optimization Strategies:**\n\n1. **Active Recall Deployment:** Cease continuous passive text re-reading operations. Cloister your resource documentation materials and force physical neurological retrieval paths via auto-quizzing constructs.\n2. **Spaced Repetition Calendaring:** Re-evaluate conceptual data structures across expanding geometrical sequences (e.g., Interval markers +1 Day, +3 Days, +7 Days) to anchor knowledge directly inside long-term cerebral structural tracks.";
-            }
-
-            // General fallback conversational interfaces definitions configurations
-            if(profile.isUz) return `Qiziqarli so'rov! "${rawInputString}" masalasi bo'yicha yuqoridagi tezkor tugmalar orqali aniq fan yo'nalishlarini tanlashingiz yoki aniqroq savol kiritishingiz mumkin. Men yordamga tayyorman!`;
-            if(profile.isRu) return `Интересный запрос! Насчет "${rawInputString}", вы можете выбрать одну из готовых подсказок выше или уточнить детали вопроса, чтобы я дал детальный аналитический расклад.`;
-            if(profile.isAr) return `استفسار قيم ومهم! بخصوص "${rawInputString}"، يرجى تضييق نطاق المسألة أو النقر على أحد الخيارات المتاحة في شريط الأدوات العلوي لأتمكن من صياغة شرح مخصص دقيق جداً لك.`;
-            return `Intriguing conceptual parameter query entry. Regarding "${rawInputString}", utilize the contextual fast preset macro options tags mapped above or append structured granular operational criteria constraints for targeted multi-language logical output generation.`;
-        }
-
-        // REFRESH VISUAL COUNTERS INTERFACE HOOKS
-        function refreshHomeWidgetDisplayCounters() {
-            document.getElementById("stat-total-score").innerText = localProgressState.totalScore;
-            document.getElementById("stat-quizzes").innerText = localProgressState.quizzesTaken;
-            document.getElementById("stat-high-score").innerText = `${localProgressState.highestPercent}%`;
-        }
-
-        // STATE ENGINE LOCAL STORAGE PERSISTENCE MECHANISMS
-        function loadStateFromStorage() {
-            const raw = localStorage.getItem("quizmaster_ai_state_v26");
-            if(raw) {
-                try {
-                    localProgressState = JSON.parse(raw);
-                    if (!localProgressState.subjectLogs) localProgressState.subjectLogs = {};
-                } catch(e) {
-                    console.error("Storage corrupted reset runtime execution parameters context defaults.");
-                }
-            }
-            refreshHomeWidgetDisplayCounters();
-        }
-
-        function saveStateToStorage() {
-            localStorage.setItem("quizmaster_ai_state_v26", JSON.stringify(localProgressState));
-        }
-
-        function purgeLocalStorageMetrics() {
-            if(confirm("Attention. Are you certain you desire to reset all recorded localized analytics progress files?")) {
-                localProgressState = { totalScore: 0, quizzesTaken: 0, highestPercent: 0, subjectLogs: {} };
-                saveStateToStorage();
-                refreshHomeWidgetDisplayCounters();
-                renderDashboardMetrics();
-                initializeDefaultTutorMessage();
-            }
-        }
-
-        // APPLICATION INTERFACE LANGUAGE TRANSLATOR SUBSYSTEM SWITCHBOARD
-        function changeLanguage(langKey) {
-            currentLang = langKey;
-            document.getElementById("langSelect").value = langKey;
-
-            // Manage Document Layout Directions constraints mapping
-            if(langKey === 'ar') {
-                document.documentElement.setAttribute("dir", "rtl");
-                document.body.classList.add("rtl");
-            } else {
-                document.documentElement.setAttribute("dir", "ltr");
-                document.body.classList.remove("rtl");
-            }
-
-            // Execute standard text replacements properties mutations across matching attribute tags
-            document.querySelectorAll("[data-i18n]").forEach(node => {
-                const translationKey = node.getAttribute("data-i18n");
-                if (i18n[langKey] && i18n[langKey][translationKey]) {
-                    node.innerText = i18n[langKey][translationKey];
-                }
-            });
-
-            // Execute placeholders substitutions across matching items structures
-            document.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
-                const placeholderKey = node.getAttribute("data-i18n-placeholder");
-                if (i18n[langKey] && i18n[langKey][placeholderKey]) {
-                    node.setAttribute("placeholder", i18n[langKey][placeholderKey]);
-                }
-            });
-
-            // Re-render variable text node headings in current dynamic setups view frameworks if actively rendered
-            const setupHeading = document.getElementById("setup-subject-title");
-            if (setupHeading && setupHeading.hasAttribute(`data-${langKey}`)) {
-                setupHeading.innerText = setupHeading.getAttribute(`data-${langKey}`);
-            }
-
-            // Sync dynamic text strings if evaluating active operational active questions loops
-            const activeQuestionText = document.getElementById("quiz-question-text");
-            if(activeQuestionText && activeQuestionText.hasAttribute(`data-${langKey}`) && activeQuestionText.getAttribute(`data-${langKey}`) !== "") {
-                activeQuestionText.innerText = activeQuestionText.getAttribute(`data-${langKey}`);
-            }
-
-            // Re-render subject cards array items parameters blocks
-            document.querySelectorAll("#subjectGrid > div").forEach(card => {
-                const subId = card.getAttribute("data-subject-id");
-                const subObj = subjectsData.find(s => s.id === subId);
-                if(subObj) {
-                    card.querySelector(".field-title-translatable").innerText = subObj.name[langKey] || subObj.name["en"];
-                }
-            });
-        }
-
-        // DESIGN THEME MANAGEMENTS STYLING SCHEMES
-        function toggleTheme() {
-            if (document.documentElement.classList.contains("dark")) {
-                document.documentElement.classList.remove("dark");
-                localStorage.setItem("quizmaster_theme", "light");
-                document.getElementById("themeIcon").className = "fa-solid fa-moon text-lg";
-            } else {
-                document.documentElement.classList.add("dark");
-                localStorage.setItem("quizmaster_theme", "dark");
-                document.getElementById("themeIcon").className = "fa-solid fa-sun text-lg";
-            }
-        }
-
-        function detectThemePreference() {
-            const savedTheme = localStorage.getItem("quizmaster_theme");
-            if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-                document.documentElement.classList.add("dark");
-                document.getElementById("themeIcon").className = "fa-solid fa-sun text-lg";
-            } else {
-                document.documentElement.classList.remove("dark");
-                document.getElementById("themeIcon").className = "fa-solid fa-moon text-lg";
-            }
+            frame.srcdoc = compiledSource;
         }
     </script>
 </body>
+
 </html>
